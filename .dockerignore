@@ -1,0 +1,9 @@
+.git
+.idea
+*.iml
+*.pages
+.env
+target
+postman
+README.md
+.DS_Store
