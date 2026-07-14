@@ -5,8 +5,8 @@ import java.util.List;
 import br.com.fiap.restaurantes.application.port.in.RestauranteUseCase;
 import br.com.fiap.restaurantes.application.port.out.RestauranteRepositoryPort;
 import br.com.fiap.restaurantes.application.port.out.UsuarioRepositoryPort;
-import br.com.fiap.restaurantes.domain.exception.BusinessConflictException;
-import br.com.fiap.restaurantes.domain.exception.ResourceNotFoundException;
+import br.com.fiap.restaurantes.application.exception.BusinessConflictException;
+import br.com.fiap.restaurantes.application.exception.ResourceNotFoundException;
 import br.com.fiap.restaurantes.domain.model.Restaurante;
 
 public class RestauranteService implements RestauranteUseCase {

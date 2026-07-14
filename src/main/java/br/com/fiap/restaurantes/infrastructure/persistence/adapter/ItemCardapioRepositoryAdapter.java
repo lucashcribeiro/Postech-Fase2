@@ -5,17 +5,15 @@ import java.util.Optional;
 import java.util.stream.Collectors;
 
 import org.springframework.stereotype.Component;
-import org.springframework.transaction.annotation.Transactional;
 
 import br.com.fiap.restaurantes.application.port.out.ItemCardapioRepositoryPort;
-import br.com.fiap.restaurantes.domain.exception.ResourceNotFoundException;
+import br.com.fiap.restaurantes.application.exception.ResourceNotFoundException;
 import br.com.fiap.restaurantes.domain.model.ItemCardapio;
 import br.com.fiap.restaurantes.infrastructure.persistence.entity.ItemCardapioJpaEntity;
 import br.com.fiap.restaurantes.infrastructure.persistence.mapper.ItemCardapioPersistenceMapper;
 import br.com.fiap.restaurantes.infrastructure.persistence.repository.ItemCardapioJpaRepository;
 
 @Component
-@Transactional
 public class ItemCardapioRepositoryAdapter implements ItemCardapioRepositoryPort {
 
 	private final ItemCardapioJpaRepository itemCardapioJpaRepository;

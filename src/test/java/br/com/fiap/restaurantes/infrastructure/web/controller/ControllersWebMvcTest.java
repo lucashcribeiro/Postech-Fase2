@@ -19,6 +19,7 @@ import java.util.Set;
 
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.boot.test.autoconfigure.web.servlet.AutoConfigureMockMvc;
 import org.springframework.boot.test.autoconfigure.web.servlet.WebMvcTest;
 import org.springframework.context.annotation.Import;
 import org.springframework.http.MediaType;
@@ -29,6 +30,7 @@ import br.com.fiap.restaurantes.application.port.in.ItemCardapioUseCase;
 import br.com.fiap.restaurantes.application.port.in.RestauranteUseCase;
 import br.com.fiap.restaurantes.application.port.in.TipoUsuarioUseCase;
 import br.com.fiap.restaurantes.application.port.in.UsuarioUseCase;
+import br.com.fiap.restaurantes.application.port.out.TokenServicePort;
 import br.com.fiap.restaurantes.domain.model.ItemCardapio;
 import br.com.fiap.restaurantes.domain.model.Restaurante;
 import br.com.fiap.restaurantes.domain.model.TipoUsuario;
@@ -41,6 +43,7 @@ import br.com.fiap.restaurantes.infrastructure.web.exception.GlobalExceptionHand
 		RestauranteController.class,
 		ItemCardapioController.class
 })
+@AutoConfigureMockMvc(addFilters = false)
 @Import(GlobalExceptionHandler.class)
 class ControllersWebMvcTest {
 
@@ -49,6 +52,9 @@ class ControllersWebMvcTest {
 
 	@MockitoBean
 	private UsuarioUseCase usuarioUseCase;
+
+	@MockitoBean
+	private TokenServicePort tokenService;
 
 	@MockitoBean
 	private TipoUsuarioUseCase tipoUsuarioUseCase;
@@ -62,14 +68,14 @@ class ControllersWebMvcTest {
 	@Test
 	void deveExporCrudDeUsuario() throws Exception {
 		Usuario usuario = new Usuario(1L, "Lucas", "lucas@email.com");
-		when(usuarioUseCase.criar(any(), any())).thenReturn(usuario);
+		when(usuarioUseCase.criar(any(), any(), any())).thenReturn(usuario);
 		when(usuarioUseCase.listar()).thenReturn(List.of(usuario));
 		when(usuarioUseCase.buscarPorId(1L)).thenReturn(usuario);
 		when(usuarioUseCase.atualizar(eq(1L), any(), any())).thenReturn(usuario);
 		doNothing().when(usuarioUseCase).excluir(1L);
 
 		mockMvc.perform(post("/usuarios").contentType(MediaType.APPLICATION_JSON)
-						.content("{\"nome\":\"Lucas\",\"email\":\"lucas@email.com\"}"))
+						.content("{\"nome\":\"Lucas\",\"email\":\"lucas@email.com\",\"senha\":\"senha123\"}"))
 				.andExpect(status().isCreated())
 				.andExpect(jsonPath("$.id").value(1));
 		mockMvc.perform(get("/usuarios")).andExpect(status().isOk());

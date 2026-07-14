@@ -16,7 +16,7 @@ import org.junit.jupiter.api.extension.ExtendWith;
 import org.mockito.Mock;
 import org.mockito.junit.jupiter.MockitoExtension;
 
-import br.com.fiap.restaurantes.domain.exception.ResourceNotFoundException;
+import br.com.fiap.restaurantes.application.exception.ResourceNotFoundException;
 import br.com.fiap.restaurantes.domain.model.ItemCardapio;
 import br.com.fiap.restaurantes.domain.model.Restaurante;
 import br.com.fiap.restaurantes.domain.model.TipoUsuario;

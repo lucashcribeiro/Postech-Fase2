@@ -8,10 +8,9 @@ import java.util.Set;
 import java.util.stream.Collectors;
 
 import org.springframework.stereotype.Component;
-import org.springframework.transaction.annotation.Transactional;
 
 import br.com.fiap.restaurantes.application.port.out.UsuarioRepositoryPort;
-import br.com.fiap.restaurantes.domain.exception.ResourceNotFoundException;
+import br.com.fiap.restaurantes.application.exception.ResourceNotFoundException;
 import br.com.fiap.restaurantes.domain.model.Usuario;
 import br.com.fiap.restaurantes.infrastructure.persistence.entity.TipoUsuarioJpaEntity;
 import br.com.fiap.restaurantes.infrastructure.persistence.entity.UsuarioJpaEntity;
@@ -20,7 +19,6 @@ import br.com.fiap.restaurantes.infrastructure.persistence.repository.TipoUsuari
 import br.com.fiap.restaurantes.infrastructure.persistence.repository.UsuarioJpaRepository;
 
 @Component
-@Transactional
 public class UsuarioRepositoryAdapter implements UsuarioRepositoryPort {
 
 	private final UsuarioJpaRepository usuarioJpaRepository;
@@ -77,19 +75,16 @@ public class UsuarioRepositoryAdapter implements UsuarioRepositoryPort {
 	}
 
 	@Override
-	@Transactional(readOnly = true)
 	public Optional<Usuario> findById(Long id) {
 		return usuarioJpaRepository.findByIdWithTipos(id).map(UsuarioPersistenceMapper::toDomain);
 	}
 
 	@Override
-	@Transactional(readOnly = true)
 	public Optional<Usuario> findByEmail(String email) {
 		return usuarioJpaRepository.findByEmail(email).map(UsuarioPersistenceMapper::toDomain);
 	}
 
 	@Override
-	@Transactional(readOnly = true)
 	public List<Usuario> findAll() {
 		return usuarioJpaRepository.findAllWithTipos().stream()
 				.map(UsuarioPersistenceMapper::toDomain)
@@ -106,25 +101,21 @@ public class UsuarioRepositoryAdapter implements UsuarioRepositoryPort {
 	}
 
 	@Override
-	@Transactional(readOnly = true)
 	public boolean existsById(Long id) {
 		return usuarioJpaRepository.existsById(id);
 	}
 
 	@Override
-	@Transactional(readOnly = true)
 	public boolean existsByEmail(String email) {
 		return usuarioJpaRepository.existsByEmail(email);
 	}
 
 	@Override
-	@Transactional(readOnly = true)
 	public boolean existsByEmailAndIdNot(String email, Long id) {
 		return usuarioJpaRepository.existsByEmailAndIdNot(email, id);
 	}
 
 	@Override
-	@Transactional(readOnly = true)
 	public boolean hasRestaurantes(Long usuarioId) {
 		return usuarioJpaRepository.hasRestaurantes(usuarioId);
 	}

@@ -3,7 +3,6 @@ package br.com.fiap.restaurantes.application.service;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.mockito.ArgumentMatchers.any;
-import static org.mockito.Mockito.never;
 import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.when;
 
@@ -18,8 +17,7 @@ import org.mockito.junit.jupiter.MockitoExtension;
 
 import br.com.fiap.restaurantes.application.port.out.TipoUsuarioRepositoryPort;
 import br.com.fiap.restaurantes.application.port.out.UsuarioRepositoryPort;
-import br.com.fiap.restaurantes.domain.exception.BusinessConflictException;
-import br.com.fiap.restaurantes.domain.exception.ResourceNotFoundException;
+import br.com.fiap.restaurantes.application.exception.ResourceNotFoundException;
 import br.com.fiap.restaurantes.domain.model.TipoUsuario;
 import br.com.fiap.restaurantes.domain.model.Usuario;
 
@@ -57,16 +55,19 @@ class TipoUsuarioServiceTest {
 	}
 
 	@Test
-	void deveRejeitarAssociacaoDuplicada() {
+	void deveManterAssociacaoAoRepetirTipoJaAssociado() {
 		Usuario usuario = new Usuario(1L, "Lucas", "lucas@email.com");
 		TipoUsuario cliente = new TipoUsuario(1L, "Cliente");
 		usuario.associarTipo(cliente);
 
 		when(usuarioRepository.findById(1L)).thenReturn(Optional.of(usuario));
 		when(tipoUsuarioRepository.findById(1L)).thenReturn(Optional.of(cliente));
+		when(usuarioRepository.save(any(Usuario.class))).thenAnswer(inv -> inv.getArgument(0));
 
-		assertThrows(BusinessConflictException.class, () -> service.associarAoUsuario(1L, 1L));
-		verify(usuarioRepository, never()).save(any());
+		service.associarAoUsuario(1L, 1L);
+
+		assertEquals(1, usuario.getTipos().size());
+		verify(usuarioRepository).save(usuario);
 	}
 
 	@Test

@@ -9,8 +9,10 @@ public interface TipoUsuarioUseCase {
 
 	TipoUsuario criar(String nome);
 
+	@SomenteLeitura
 	List<TipoUsuario> listar();
 
+	@SomenteLeitura
 	TipoUsuario buscarPorId(Long id);
 
 	TipoUsuario atualizar(Long id, String nome);
@@ -21,5 +23,6 @@ public interface TipoUsuarioUseCase {
 
 	void desassociarDoUsuario(Long usuarioId, Long tipoId);
 
+	@SomenteLeitura
 	Set<TipoUsuario> listarTiposDoUsuario(Long usuarioId);
 }

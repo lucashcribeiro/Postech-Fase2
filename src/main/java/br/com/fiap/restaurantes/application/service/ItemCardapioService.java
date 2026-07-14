@@ -6,7 +6,7 @@ import java.util.List;
 import br.com.fiap.restaurantes.application.port.in.ItemCardapioUseCase;
 import br.com.fiap.restaurantes.application.port.out.ItemCardapioRepositoryPort;
 import br.com.fiap.restaurantes.application.port.out.RestauranteRepositoryPort;
-import br.com.fiap.restaurantes.domain.exception.ResourceNotFoundException;
+import br.com.fiap.restaurantes.application.exception.ResourceNotFoundException;
 import br.com.fiap.restaurantes.domain.model.ItemCardapio;
 
 public class ItemCardapioService implements ItemCardapioUseCase {

@@ -6,8 +6,8 @@ import java.util.Set;
 import br.com.fiap.restaurantes.application.port.in.TipoUsuarioUseCase;
 import br.com.fiap.restaurantes.application.port.out.TipoUsuarioRepositoryPort;
 import br.com.fiap.restaurantes.application.port.out.UsuarioRepositoryPort;
-import br.com.fiap.restaurantes.domain.exception.BusinessConflictException;
-import br.com.fiap.restaurantes.domain.exception.ResourceNotFoundException;
+import br.com.fiap.restaurantes.application.exception.BusinessConflictException;
+import br.com.fiap.restaurantes.application.exception.ResourceNotFoundException;
 import br.com.fiap.restaurantes.domain.model.TipoUsuario;
 import br.com.fiap.restaurantes.domain.model.Usuario;
 

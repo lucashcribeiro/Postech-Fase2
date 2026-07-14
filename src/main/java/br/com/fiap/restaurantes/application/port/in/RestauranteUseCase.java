@@ -9,8 +9,10 @@ public interface RestauranteUseCase {
 	Restaurante criar(String nome, String endereco, String tipoCozinha, String horarioFuncionamento,
 			Long donoUsuarioId);
 
+	@SomenteLeitura
 	List<Restaurante> listar();
 
+	@SomenteLeitura
 	Restaurante buscarPorId(Long id);
 
 	Restaurante atualizar(Long id, String nome, String endereco, String tipoCozinha, String horarioFuncionamento,

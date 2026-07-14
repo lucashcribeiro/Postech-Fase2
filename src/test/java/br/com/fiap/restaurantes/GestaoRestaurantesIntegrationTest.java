@@ -12,6 +12,7 @@ import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.autoconfigure.web.servlet.AutoConfigureMockMvc;
 import org.springframework.boot.test.context.SpringBootTest;
+import org.springframework.http.HttpHeaders;
 import org.springframework.http.MediaType;
 import org.springframework.test.context.DynamicPropertyRegistry;
 import org.springframework.test.context.DynamicPropertySource;
@@ -30,7 +31,8 @@ import br.com.fiap.restaurantes.support.DockerAvailability;
 @SpringBootTest
 @AutoConfigureMockMvc
 @Testcontainers
-@EnabledIf("br.com.fiap.restaurantes.support.DockerAvailability#isDockerAvailable")
+@EnabledIf(value = "br.com.fiap.restaurantes.support.DockerAvailability#isDockerAvailable",
+		disabledReason = "Docker indisponível — os testes de integração (Testcontainers) exigem Docker em execução")
 class GestaoRestaurantesIntegrationTest {
 
 	@Container
@@ -54,53 +56,38 @@ class GestaoRestaurantesIntegrationTest {
 
 	@Test
 	void deveAssociarDoisTiposAoMesmoUsuarioECriarRestauranteComCardapio() throws Exception {
-		MvcResult usuarioResult = mockMvc.perform(post("/usuarios")
-						.contentType(MediaType.APPLICATION_JSON)
-						.content("""
-								{"nome":"Lucas Ribeiro","email":"lucas@email.com"}
-								"""))
-				.andExpect(status().isCreated())
-				.andExpect(jsonPath("$.id").exists())
-				.andReturn();
+		long usuarioId = registrar("Lucas Ribeiro", "lucas@email.com", "senha123");
+		String token = login("lucas@email.com", "senha123");
 
-		Long usuarioId = objectMapper.readTree(usuarioResult.getResponse().getContentAsString()).get("id").asLong();
+		long clienteId = tipoId("Cliente", token);
+		long donoId = tipoId("Dono de Restaurante", token);
 
-		MvcResult tiposResult = mockMvc.perform(get("/tipos-usuario"))
-				.andExpect(status().isOk())
-				.andReturn();
-		JsonNode tipos = objectMapper.readTree(tiposResult.getResponse().getContentAsString());
-		assertThat(tipos).hasSizeGreaterThanOrEqualTo(2);
-
-		Long clienteId = null;
-		Long donoId = null;
-		for (JsonNode tipo : tipos) {
-			if ("Cliente".equals(tipo.get("nome").asText())) {
-				clienteId = tipo.get("id").asLong();
-			}
-			if ("Dono de Restaurante".equals(tipo.get("nome").asText())) {
-				donoId = tipo.get("id").asLong();
-			}
-		}
-		assertThat(clienteId).isNotNull();
-		assertThat(donoId).isNotNull();
-
-		mockMvc.perform(put("/usuarios/{usuarioId}/tipos-usuario/{tipoId}", usuarioId, clienteId))
+		mockMvc.perform(put("/usuarios/{usuarioId}/tipos-usuario/{tipoId}", usuarioId, clienteId)
+						.header(HttpHeaders.AUTHORIZATION, bearer(token)))
 				.andExpect(status().isNoContent());
-		mockMvc.perform(put("/usuarios/{usuarioId}/tipos-usuario/{tipoId}", usuarioId, donoId))
+		mockMvc.perform(put("/usuarios/{usuarioId}/tipos-usuario/{tipoId}", usuarioId, donoId)
+						.header(HttpHeaders.AUTHORIZATION, bearer(token)))
 				.andExpect(status().isNoContent());
 
-		mockMvc.perform(get("/usuarios/{usuarioId}/tipos-usuario", usuarioId))
+		mockMvc.perform(get("/usuarios/{usuarioId}/tipos-usuario", usuarioId)
+						.header(HttpHeaders.AUTHORIZATION, bearer(token)))
 				.andExpect(status().isOk())
 				.andExpect(jsonPath("$.length()").value(2));
 
-		mockMvc.perform(delete("/usuarios/{usuarioId}/tipos-usuario/{tipoId}", usuarioId, clienteId))
+		mockMvc.perform(delete("/usuarios/{usuarioId}/tipos-usuario/{tipoId}", usuarioId, clienteId)
+						.header(HttpHeaders.AUTHORIZATION, bearer(token)))
 				.andExpect(status().isNoContent());
 
-		mockMvc.perform(get("/usuarios/{usuarioId}/tipos-usuario", usuarioId))
+		mockMvc.perform(get("/usuarios/{usuarioId}/tipos-usuario", usuarioId)
+						.header(HttpHeaders.AUTHORIZATION, bearer(token)))
 				.andExpect(status().isOk())
 				.andExpect(jsonPath("$.length()").value(1));
 
+		// o usuário agora é Dono de Restaurante; um novo login traz o papel no token
+		String donoToken = login("lucas@email.com", "senha123");
+
 		MvcResult restauranteResult = mockMvc.perform(post("/restaurantes")
+						.header(HttpHeaders.AUTHORIZATION, bearer(donoToken))
 						.contentType(MediaType.APPLICATION_JSON)
 						.content("""
 								{
@@ -115,10 +102,11 @@ class GestaoRestaurantesIntegrationTest {
 				.andExpect(jsonPath("$.donoUsuarioId").value(usuarioId))
 				.andReturn();
 
-		Long restauranteId = objectMapper.readTree(restauranteResult.getResponse().getContentAsString())
+		long restauranteId = objectMapper.readTree(restauranteResult.getResponse().getContentAsString())
 				.get("id").asLong();
 
 		mockMvc.perform(post("/restaurantes/{id}/itens-cardapio", restauranteId)
+						.header(HttpHeaders.AUTHORIZATION, bearer(donoToken))
 						.contentType(MediaType.APPLICATION_JSON)
 						.content("""
 								{
@@ -132,24 +120,20 @@ class GestaoRestaurantesIntegrationTest {
 				.andExpect(status().isCreated())
 				.andExpect(jsonPath("$.preco").value(49.90));
 
-		mockMvc.perform(get("/restaurantes/{id}/itens-cardapio", restauranteId))
+		mockMvc.perform(get("/restaurantes/{id}/itens-cardapio", restauranteId)
+						.header(HttpHeaders.AUTHORIZATION, bearer(donoToken)))
 				.andExpect(status().isOk())
 				.andExpect(jsonPath("$.length()").value(1));
 	}
 
 	@Test
 	void deveRetornar409ParaEmailDuplicado() throws Exception {
-		mockMvc.perform(post("/usuarios")
-						.contentType(MediaType.APPLICATION_JSON)
-						.content("""
-								{"nome":"Ana","email":"ana@email.com"}
-								"""))
-				.andExpect(status().isCreated());
+		registrar("Ana", "ana@email.com", "senha123");
 
 		mockMvc.perform(post("/usuarios")
 						.contentType(MediaType.APPLICATION_JSON)
 						.content("""
-								{"nome":"Ana 2","email":"ana@email.com"}
+								{"nome":"Ana 2","email":"ana@email.com","senha":"senha123"}
 								"""))
 				.andExpect(status().isConflict())
 				.andExpect(jsonPath("$.status").value(409));
@@ -157,16 +141,11 @@ class GestaoRestaurantesIntegrationTest {
 
 	@Test
 	void deveRetornar400ParaPrecoInvalido() throws Exception {
-		MvcResult usuarioResult = mockMvc.perform(post("/usuarios")
-						.contentType(MediaType.APPLICATION_JSON)
-						.content("""
-								{"nome":"Pedro","email":"pedro@email.com"}
-								"""))
-				.andExpect(status().isCreated())
-				.andReturn();
-		Long usuarioId = objectMapper.readTree(usuarioResult.getResponse().getContentAsString()).get("id").asLong();
+		long usuarioId = registrar("Pedro", "pedro@email.com", "senha123");
+		String donoToken = tornarDono(usuarioId, "pedro@email.com", "senha123");
 
 		MvcResult restauranteResult = mockMvc.perform(post("/restaurantes")
+						.header(HttpHeaders.AUTHORIZATION, bearer(donoToken))
 						.contentType(MediaType.APPLICATION_JSON)
 						.content("""
 								{
@@ -179,10 +158,11 @@ class GestaoRestaurantesIntegrationTest {
 								""".formatted(usuarioId)))
 				.andExpect(status().isCreated())
 				.andReturn();
-		Long restauranteId = objectMapper.readTree(restauranteResult.getResponse().getContentAsString())
+		long restauranteId = objectMapper.readTree(restauranteResult.getResponse().getContentAsString())
 				.get("id").asLong();
 
 		mockMvc.perform(post("/restaurantes/{id}/itens-cardapio", restauranteId)
+						.header(HttpHeaders.AUTHORIZATION, bearer(donoToken))
 						.contentType(MediaType.APPLICATION_JSON)
 						.content("""
 								{
@@ -197,8 +177,19 @@ class GestaoRestaurantesIntegrationTest {
 	}
 
 	@Test
+	void deveExporHealthCheckComStatusUp() throws Exception {
+		mockMvc.perform(get("/actuator/health"))
+				.andExpect(status().isOk())
+				.andExpect(jsonPath("$.status").value("UP"));
+	}
+
+	@Test
 	void deveRetornar404ParaDonoInexistente() throws Exception {
+		long usuarioId = registrar("Marta", "marta@email.com", "senha123");
+		String donoToken = tornarDono(usuarioId, "marta@email.com", "senha123");
+
 		mockMvc.perform(post("/restaurantes")
+						.header(HttpHeaders.AUTHORIZATION, bearer(donoToken))
 						.contentType(MediaType.APPLICATION_JSON)
 						.content("""
 								{
@@ -211,5 +202,100 @@ class GestaoRestaurantesIntegrationTest {
 								"""))
 				.andExpect(status().isNotFound())
 				.andExpect(jsonPath("$.status").value(404));
+	}
+
+	@Test
+	void deveRetornar401SemToken() throws Exception {
+		mockMvc.perform(get("/usuarios"))
+				.andExpect(status().isUnauthorized())
+				.andExpect(jsonPath("$.status").value(401));
+	}
+
+	@Test
+	void deveRetornar401ComCredenciaisInvalidas() throws Exception {
+		registrar("Bia", "bia@email.com", "senha123");
+
+		mockMvc.perform(post("/auth/login")
+						.contentType(MediaType.APPLICATION_JSON)
+						.content("""
+								{"email":"bia@email.com","senha":"senha-errada"}
+								"""))
+				.andExpect(status().isUnauthorized())
+				.andExpect(jsonPath("$.status").value(401));
+	}
+
+	@Test
+	void deveRetornar403ParaClienteCriandoRestaurante() throws Exception {
+		long usuarioId = registrar("Caio", "caio@email.com", "senha123");
+		String token = login("caio@email.com", "senha123");
+		long clienteId = tipoId("Cliente", token);
+		mockMvc.perform(put("/usuarios/{u}/tipos-usuario/{t}", usuarioId, clienteId)
+						.header(HttpHeaders.AUTHORIZATION, bearer(token)))
+				.andExpect(status().isNoContent());
+		String clienteToken = login("caio@email.com", "senha123");
+
+		mockMvc.perform(post("/restaurantes")
+						.header(HttpHeaders.AUTHORIZATION, bearer(clienteToken))
+						.contentType(MediaType.APPLICATION_JSON)
+						.content("""
+								{
+								  "nome":"Proibido",
+								  "endereco":"Rua 9",
+								  "tipoCozinha":"Fast",
+								  "horarioFuncionamento":"24h",
+								  "donoUsuarioId":%d
+								}
+								""".formatted(usuarioId)))
+				.andExpect(status().isForbidden())
+				.andExpect(jsonPath("$.status").value(403));
+	}
+
+	private long registrar(String nome, String email, String senha) throws Exception {
+		MvcResult result = mockMvc.perform(post("/usuarios")
+						.contentType(MediaType.APPLICATION_JSON)
+						.content("""
+								{"nome":"%s","email":"%s","senha":"%s"}
+								""".formatted(nome, email, senha)))
+				.andExpect(status().isCreated())
+				.andExpect(jsonPath("$.id").exists())
+				.andReturn();
+		return objectMapper.readTree(result.getResponse().getContentAsString()).get("id").asLong();
+	}
+
+	private String login(String email, String senha) throws Exception {
+		MvcResult result = mockMvc.perform(post("/auth/login")
+						.contentType(MediaType.APPLICATION_JSON)
+						.content("""
+								{"email":"%s","senha":"%s"}
+								""".formatted(email, senha)))
+				.andExpect(status().isOk())
+				.andReturn();
+		return objectMapper.readTree(result.getResponse().getContentAsString()).get("token").asText();
+	}
+
+	private long tipoId(String nome, String token) throws Exception {
+		MvcResult result = mockMvc.perform(get("/tipos-usuario")
+						.header(HttpHeaders.AUTHORIZATION, bearer(token)))
+				.andExpect(status().isOk())
+				.andReturn();
+		for (JsonNode tipo : objectMapper.readTree(result.getResponse().getContentAsString())) {
+			if (nome.equals(tipo.get("nome").asText())) {
+				return tipo.get("id").asLong();
+			}
+		}
+		throw new AssertionError("Tipo de usuário não encontrado no seed: " + nome);
+	}
+
+	private String tornarDono(long usuarioId, String email, String senha) throws Exception {
+		String token = login(email, senha);
+		long donoId = tipoId("Dono de Restaurante", token);
+		mockMvc.perform(put("/usuarios/{u}/tipos-usuario/{t}", usuarioId, donoId)
+						.header(HttpHeaders.AUTHORIZATION, bearer(token)))
+				.andExpect(status().isNoContent());
+		return login(email, senha);
+	}
+
+	private String bearer(String token) {
+		return "Bearer " + token;
 	}
 }

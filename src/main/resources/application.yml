@@ -20,7 +20,10 @@ spring:
 server:
   port: ${SERVER_PORT:8080}
 
+jwt:
+  secret: ${JWT_SECRET:troque-este-segredo-em-producao-com-no-minimo-32-bytes}
+  expiration-ms: ${JWT_EXPIRATION_MS:3600000}
+
 logging:
   level:
     root: INFO
-    br.com.fiap.restaurantes: DEBUG

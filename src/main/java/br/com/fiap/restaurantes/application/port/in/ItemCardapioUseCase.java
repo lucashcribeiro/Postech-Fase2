@@ -10,8 +10,10 @@ public interface ItemCardapioUseCase {
 	ItemCardapio criar(Long restauranteId, String nome, String descricao, BigDecimal preco,
 			boolean apenasConsumoLocal, String caminhoFoto);
 
+	@SomenteLeitura
 	List<ItemCardapio> listarPorRestaurante(Long restauranteId);
 
+	@SomenteLeitura
 	ItemCardapio buscarPorId(Long id);
 
 	ItemCardapio atualizar(Long id, String nome, String descricao, BigDecimal preco, boolean apenasConsumoLocal,

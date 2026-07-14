@@ -17,11 +17,12 @@ import org.mockito.Mock;
 import org.mockito.junit.jupiter.MockitoExtension;
 
 import br.com.fiap.restaurantes.application.port.out.ItemCardapioRepositoryPort;
+import br.com.fiap.restaurantes.application.port.out.PasswordEncoderPort;
 import br.com.fiap.restaurantes.application.port.out.RestauranteRepositoryPort;
 import br.com.fiap.restaurantes.application.port.out.TipoUsuarioRepositoryPort;
 import br.com.fiap.restaurantes.application.port.out.UsuarioRepositoryPort;
-import br.com.fiap.restaurantes.domain.exception.BusinessConflictException;
-import br.com.fiap.restaurantes.domain.exception.ResourceNotFoundException;
+import br.com.fiap.restaurantes.application.exception.BusinessConflictException;
+import br.com.fiap.restaurantes.application.exception.ResourceNotFoundException;
 import br.com.fiap.restaurantes.domain.model.ItemCardapio;
 import br.com.fiap.restaurantes.domain.model.Restaurante;
 import br.com.fiap.restaurantes.domain.model.TipoUsuario;
@@ -42,6 +43,9 @@ class UseCaseCoverageTest {
 	@Mock
 	private ItemCardapioRepositoryPort itemCardapioRepository;
 
+	@Mock
+	private PasswordEncoderPort passwordEncoder;
+
 	private UsuarioService usuarioService;
 	private TipoUsuarioService tipoUsuarioService;
 	private RestauranteService restauranteService;
@@ -49,7 +53,7 @@ class UseCaseCoverageTest {
 
 	@BeforeEach
 	void setUp() {
-		usuarioService = new UsuarioService(usuarioRepository);
+		usuarioService = new UsuarioService(usuarioRepository, passwordEncoder);
 		tipoUsuarioService = new TipoUsuarioService(tipoUsuarioRepository, usuarioRepository);
 		restauranteService = new RestauranteService(restauranteRepository, usuarioRepository);
 		itemCardapioService = new ItemCardapioService(itemCardapioRepository, restauranteRepository);
@@ -65,7 +69,7 @@ class UseCaseCoverageTest {
 
 		assertEquals(1, usuarioService.listar().size());
 		Usuario atualizado = usuarioService.atualizar(1L, "Lucas A.", "novo@email.com");
-		assertEquals("novo@email.com", atualizado.getEmail());
+		assertEquals("novo@email.com", atualizado.getEmail().value());
 	}
 
 	@Test

@@ -21,7 +21,7 @@ public final class WebMapper {
 		List<TipoUsuarioResponse> tipos = usuario.getTipos().stream()
 				.map(WebMapper::toResponse)
 				.collect(Collectors.toList());
-		return new UsuarioResponse(usuario.getId(), usuario.getNome(), usuario.getEmail(), tipos);
+		return new UsuarioResponse(usuario.getId(), usuario.getNome(), usuario.getEmail().value(), tipos);
 	}
 
 	public static TipoUsuarioResponse toResponse(TipoUsuario tipo) {

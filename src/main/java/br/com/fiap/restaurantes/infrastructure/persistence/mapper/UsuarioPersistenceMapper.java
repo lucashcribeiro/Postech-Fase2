@@ -12,24 +12,24 @@ public final class UsuarioPersistenceMapper {
 	}
 
 	public static Usuario toDomain(UsuarioJpaEntity entity) {
-		Usuario usuario = new Usuario(entity.getId(), entity.getNome(), entity.getEmail());
-		usuario.substituirTipos(entity.getTiposAssociados().stream()
-				.map(UsuarioTipoUsuarioJpaEntity::getTipoUsuario)
-				.map(TipoUsuarioPersistenceMapper::toDomain)
-				.collect(Collectors.toSet()));
-		return usuario;
+		return Usuario.reconstituir(entity.getId(), entity.getNome(), entity.getEmail(), entity.getSenha(),
+				entity.getTiposAssociados().stream()
+						.map(UsuarioTipoUsuarioJpaEntity::getTipoUsuario)
+						.map(TipoUsuarioPersistenceMapper::toDomain)
+						.collect(Collectors.toSet()));
 	}
 
 	public static UsuarioJpaEntity toEntity(Usuario usuario) {
 		UsuarioJpaEntity entity = new UsuarioJpaEntity();
 		entity.setId(usuario.getId());
 		entity.setNome(usuario.getNome());
-		entity.setEmail(usuario.getEmail());
+		entity.setEmail(usuario.getEmail().value());
+		entity.setSenha(usuario.getSenhaHash());
 		return entity;
 	}
 
 	public static void updateEntity(UsuarioJpaEntity entity, Usuario usuario) {
 		entity.setNome(usuario.getNome());
-		entity.setEmail(usuario.getEmail());
+		entity.setEmail(usuario.getEmail().value());
 	}
 }

@@ -16,10 +16,12 @@ import org.mockito.Mock;
 import org.mockito.junit.jupiter.MockitoExtension;
 
 import br.com.fiap.restaurantes.application.port.out.ItemCardapioRepositoryPort;
+import br.com.fiap.restaurantes.application.port.out.PasswordEncoderPort;
 import br.com.fiap.restaurantes.application.port.out.RestauranteRepositoryPort;
 import br.com.fiap.restaurantes.application.port.out.UsuarioRepositoryPort;
-import br.com.fiap.restaurantes.domain.exception.BusinessConflictException;
-import br.com.fiap.restaurantes.domain.exception.ResourceNotFoundException;
+import br.com.fiap.restaurantes.application.exception.BusinessConflictException;
+import br.com.fiap.restaurantes.application.exception.ResourceNotFoundException;
+import br.com.fiap.restaurantes.application.exception.SenhaObrigatoriaException;
 import br.com.fiap.restaurantes.domain.model.ItemCardapio;
 import br.com.fiap.restaurantes.domain.model.Restaurante;
 import br.com.fiap.restaurantes.domain.model.Usuario;
@@ -36,19 +38,23 @@ class ApplicationServiceTest {
 	@Mock
 	private ItemCardapioRepositoryPort itemCardapioRepository;
 
+	@Mock
+	private PasswordEncoderPort passwordEncoder;
+
 	private UsuarioService usuarioService;
 	private RestauranteService restauranteService;
 	private ItemCardapioService itemCardapioService;
 
 	@BeforeEach
 	void setUp() {
-		usuarioService = new UsuarioService(usuarioRepository);
+		usuarioService = new UsuarioService(usuarioRepository, passwordEncoder);
 		restauranteService = new RestauranteService(restauranteRepository, usuarioRepository);
 		itemCardapioService = new ItemCardapioService(itemCardapioRepository, restauranteRepository);
 	}
 
 	@Test
 	void deveCriarUsuario() {
+		when(passwordEncoder.encode("senha123")).thenReturn("hash-bcrypt");
 		when(usuarioRepository.existsByEmail("lucas@email.com")).thenReturn(false);
 		when(usuarioRepository.save(any(Usuario.class))).thenAnswer(inv -> {
 			Usuario u = inv.getArgument(0);
@@ -56,16 +62,27 @@ class ApplicationServiceTest {
 			return u;
 		});
 
-		Usuario criado = usuarioService.criar("Lucas", "lucas@email.com");
+		Usuario criado = usuarioService.criar("Lucas", "lucas@email.com", "senha123");
 
 		assertEquals(1L, criado.getId());
-		assertEquals("lucas@email.com", criado.getEmail());
+		assertEquals("lucas@email.com", criado.getEmail().value());
+		assertEquals("hash-bcrypt", criado.getSenhaHash());
+	}
+
+	@Test
+	void deveRejeitarSenhaEmBranco() {
+		assertThrows(SenhaObrigatoriaException.class,
+				() -> usuarioService.criar("Lucas", "lucas@email.com", " "));
+		assertThrows(SenhaObrigatoriaException.class,
+				() -> usuarioService.criar("Lucas", "lucas@email.com", null));
 	}
 
 	@Test
 	void deveRejeitarEmailDuplicado() {
+		when(passwordEncoder.encode("senha123")).thenReturn("hash-bcrypt");
 		when(usuarioRepository.existsByEmail("lucas@email.com")).thenReturn(true);
-		assertThrows(BusinessConflictException.class, () -> usuarioService.criar("Lucas", "lucas@email.com"));
+		assertThrows(BusinessConflictException.class,
+				() -> usuarioService.criar("Lucas", "lucas@email.com", "senha123"));
 	}
 
 	@Test

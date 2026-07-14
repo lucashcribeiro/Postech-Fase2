@@ -26,6 +26,9 @@ public class UsuarioJpaEntity {
 	@Column(nullable = false, unique = true, length = 200)
 	private String email;
 
+	@Column(nullable = false, length = 100)
+	private String senha;
+
 	@OneToMany(mappedBy = "usuario", cascade = CascadeType.ALL, orphanRemoval = true)
 	private Set<UsuarioTipoUsuarioJpaEntity> tiposAssociados = new HashSet<>();
 
@@ -51,6 +54,14 @@ public class UsuarioJpaEntity {
 
 	public void setEmail(String email) {
 		this.email = email;
+	}
+
+	public String getSenha() {
+		return senha;
+	}
+
+	public void setSenha(String senha) {
+		this.senha = senha;
 	}
 
 	public Set<UsuarioTipoUsuarioJpaEntity> getTiposAssociados() {

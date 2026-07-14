@@ -5,17 +5,15 @@ import java.util.Optional;
 import java.util.stream.Collectors;
 
 import org.springframework.stereotype.Component;
-import org.springframework.transaction.annotation.Transactional;
 
 import br.com.fiap.restaurantes.application.port.out.TipoUsuarioRepositoryPort;
-import br.com.fiap.restaurantes.domain.exception.ResourceNotFoundException;
+import br.com.fiap.restaurantes.application.exception.ResourceNotFoundException;
 import br.com.fiap.restaurantes.domain.model.TipoUsuario;
 import br.com.fiap.restaurantes.infrastructure.persistence.entity.TipoUsuarioJpaEntity;
 import br.com.fiap.restaurantes.infrastructure.persistence.mapper.TipoUsuarioPersistenceMapper;
 import br.com.fiap.restaurantes.infrastructure.persistence.repository.TipoUsuarioJpaRepository;
 
 @Component
-@Transactional
 public class TipoUsuarioRepositoryAdapter implements TipoUsuarioRepositoryPort {
 
 	private final TipoUsuarioJpaRepository tipoUsuarioJpaRepository;

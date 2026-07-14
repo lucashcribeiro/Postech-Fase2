@@ -1,67 +1,179 @@
 {
   "info": {
     "name": "Gestao-Restaurantes-Fase-2",
-    "description": "Collection para demonstração do Tech Challenge Fase 2. Cobre todos os endpoints da API (CRUDs de usuários, tipos de usuário, restaurantes e itens de cardápio), cenários de erro e limpeza final. Pode ser executada de ponta a ponta com 'Run collection'.",
+    "description": "Collection para demonstração do Tech Challenge Fase 2. Cobre autenticação (JWT), todos os endpoints da API (CRUDs de usuários, tipos de usuário, restaurantes e itens de cardápio), autorização por papel (RBAC), cenários de erro e limpeza final. Pode ser executada de ponta a ponta com 'Run collection'. A pasta 00 cadastra um usuário, o torna 'Dono de Restaurante' e faz login — o token fica na variável {{token}} e é enviado como Bearer nas demais chamadas.",
     "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
   },
+  "auth": {
+    "type": "bearer",
+    "bearer": [{ "key": "token", "value": "{{token}}", "type": "string" }]
+  },
   "variable": [
-    {
-      "key": "baseUrl",
-      "value": "http://localhost:8080"
-    },
-    {
-      "key": "usuarioId",
-      "value": ""
-    },
-    {
-      "key": "clienteTipoId",
-      "value": ""
-    },
-    {
-      "key": "donoTipoId",
-      "value": ""
-    },
-    {
-      "key": "novoTipoId",
-      "value": ""
-    },
-    {
-      "key": "restauranteId",
-      "value": ""
-    },
-    {
-      "key": "itemId",
-      "value": ""
-    }
+    { "key": "baseUrl", "value": "http://localhost:8080" },
+    { "key": "token", "value": "" },
+    { "key": "usuarioId", "value": "" },
+    { "key": "clienteTipoId", "value": "" },
+    { "key": "donoTipoId", "value": "" },
+    { "key": "novoTipoId", "value": "" },
+    { "key": "restauranteId", "value": "" },
+    { "key": "itemId", "value": "" }
   ],
   "item": [
     {
-      "name": "01 - Usuarios",
+      "name": "00 - Autenticacao e setup",
       "item": [
         {
-          "name": "Criar usuario Lucas",
+          "name": "Cadastrar usuario Lucas",
           "event": [
             {
               "listen": "test",
               "script": {
                 "exec": [
                   "pm.test('Status 201', function () { pm.response.to.have.status(201); });",
-                  "const json = pm.response.json();",
-                  "pm.collectionVariables.set('usuarioId', json.id);"
+                  "pm.collectionVariables.set('usuarioId', pm.response.json().id);"
                 ]
               }
             }
           ],
           "request": {
+            "auth": { "type": "noauth" },
             "method": "POST",
             "header": [{ "key": "Content-Type", "value": "application/json" }],
             "body": {
               "mode": "raw",
-              "raw": "{\n  \"nome\": \"Lucas Ribeiro\",\n  \"email\": \"lucas@email.com\"\n}"
+              "raw": "{\n  \"nome\": \"Lucas Ribeiro\",\n  \"email\": \"lucas@email.com\",\n  \"senha\": \"senha123\"\n}"
             },
             "url": "{{baseUrl}}/usuarios"
           }
         },
+        {
+          "name": "Login inicial",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test('Status 200', function () { pm.response.to.have.status(200); });",
+                  "pm.collectionVariables.set('token', pm.response.json().token);"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "auth": { "type": "noauth" },
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"email\": \"lucas@email.com\",\n  \"senha\": \"senha123\"\n}"
+            },
+            "url": "{{baseUrl}}/auth/login"
+          }
+        },
+        {
+          "name": "Listar tipos do seed",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test('Status 200', function () { pm.response.to.have.status(200); });",
+                  "const tipos = pm.response.json();",
+                  "tipos.forEach(t => {",
+                  "  if (t.nome === 'Cliente') pm.collectionVariables.set('clienteTipoId', t.id);",
+                  "  if (t.nome === 'Dono de Restaurante') pm.collectionVariables.set('donoTipoId', t.id);",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "url": "{{baseUrl}}/tipos-usuario"
+          }
+        },
+        {
+          "name": "Associar Cliente",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test('Status 204', function () { pm.response.to.have.status(204); });"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "PUT",
+            "url": "{{baseUrl}}/usuarios/{{usuarioId}}/tipos-usuario/{{clienteTipoId}}"
+          }
+        },
+        {
+          "name": "Associar Dono de Restaurante",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test('Status 204', function () { pm.response.to.have.status(204); });"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "PUT",
+            "url": "{{baseUrl}}/usuarios/{{usuarioId}}/tipos-usuario/{{donoTipoId}}"
+          }
+        },
+        {
+          "name": "Verificar tipos do usuario",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test('Status 200', function () { pm.response.to.have.status(200); });",
+                  "pm.test('Dois tipos associados', function () { pm.expect(pm.response.json().length).to.eql(2); });"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "url": "{{baseUrl}}/usuarios/{{usuarioId}}/tipos-usuario"
+          }
+        },
+        {
+          "name": "Login como Dono (refresh do token)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test('Status 200', function () { pm.response.to.have.status(200); });",
+                  "// o token agora carrega a autoridade 'Dono de Restaurante' (JWT stateless)",
+                  "pm.collectionVariables.set('token', pm.response.json().token);"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "auth": { "type": "noauth" },
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"email\": \"lucas@email.com\",\n  \"senha\": \"senha123\"\n}"
+            },
+            "url": "{{baseUrl}}/auth/login"
+          }
+        }
+      ]
+    },
+    {
+      "name": "01 - Usuarios",
+      "item": [
         {
           "name": "Listar usuarios",
           "event": [
@@ -148,28 +260,6 @@
           }
         },
         {
-          "name": "Listar tipos",
-          "event": [
-            {
-              "listen": "test",
-              "script": {
-                "exec": [
-                  "pm.test('Status 200', function () { pm.response.to.have.status(200); });",
-                  "const tipos = pm.response.json();",
-                  "tipos.forEach(t => {",
-                  "  if (t.nome === 'Cliente') pm.collectionVariables.set('clienteTipoId', t.id);",
-                  "  if (t.nome === 'Dono de Restaurante') pm.collectionVariables.set('donoTipoId', t.id);",
-                  "});"
-                ]
-              }
-            }
-          ],
-          "request": {
-            "method": "GET",
-            "url": "{{baseUrl}}/tipos-usuario"
-          }
-        },
-        {
           "name": "Consultar tipo",
           "event": [
             {
@@ -212,66 +302,7 @@
       ]
     },
     {
-      "name": "03 - Associacoes de tipos",
-      "item": [
-        {
-          "name": "Associar Cliente",
-          "event": [
-            {
-              "listen": "test",
-              "script": {
-                "exec": [
-                  "pm.test('Status 204', function () { pm.response.to.have.status(204); });"
-                ]
-              }
-            }
-          ],
-          "request": {
-            "method": "PUT",
-            "url": "{{baseUrl}}/usuarios/{{usuarioId}}/tipos-usuario/{{clienteTipoId}}"
-          }
-        },
-        {
-          "name": "Associar Dono de Restaurante",
-          "event": [
-            {
-              "listen": "test",
-              "script": {
-                "exec": [
-                  "pm.test('Status 204', function () { pm.response.to.have.status(204); });"
-                ]
-              }
-            }
-          ],
-          "request": {
-            "method": "PUT",
-            "url": "{{baseUrl}}/usuarios/{{usuarioId}}/tipos-usuario/{{donoTipoId}}"
-          }
-        },
-        {
-          "name": "Listar tipos do usuario",
-          "event": [
-            {
-              "listen": "test",
-              "script": {
-                "exec": [
-                  "pm.test('Status 200', function () { pm.response.to.have.status(200); });",
-                  "pm.test('Dois tipos associados', function () {",
-                  "  pm.expect(pm.response.json().length).to.eql(2);",
-                  "});"
-                ]
-              }
-            }
-          ],
-          "request": {
-            "method": "GET",
-            "url": "{{baseUrl}}/usuarios/{{usuarioId}}/tipos-usuario"
-          }
-        }
-      ]
-    },
-    {
-      "name": "04 - Restaurantes",
+      "name": "03 - Restaurantes",
       "item": [
         {
           "name": "Criar restaurante",
@@ -355,7 +386,7 @@
       ]
     },
     {
-      "name": "05 - Itens de cardapio",
+      "name": "04 - Itens de cardapio",
       "item": [
         {
           "name": "Criar item",
@@ -440,8 +471,26 @@
       ]
     },
     {
-      "name": "06 - Cenarios de erro",
+      "name": "05 - Cenarios de erro",
       "item": [
+        {
+          "name": "Sem token (401)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test('Status 401', function () { pm.response.to.have.status(401); });"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "auth": { "type": "noauth" },
+            "method": "GET",
+            "url": "{{baseUrl}}/usuarios"
+          }
+        },
         {
           "name": "Email duplicado (409)",
           "event": [
@@ -455,11 +504,12 @@
             }
           ],
           "request": {
+            "auth": { "type": "noauth" },
             "method": "POST",
             "header": [{ "key": "Content-Type", "value": "application/json" }],
             "body": {
               "mode": "raw",
-              "raw": "{\n  \"nome\": \"Outro Lucas\",\n  \"email\": \"lucas@email.com\"\n}"
+              "raw": "{\n  \"nome\": \"Outro Lucas\",\n  \"email\": \"lucas@email.com\",\n  \"senha\": \"senha123\"\n}"
             },
             "url": "{{baseUrl}}/usuarios"
           }
@@ -545,7 +595,7 @@
       ]
     },
     {
-      "name": "07 - Limpeza (DELETEs)",
+      "name": "06 - Limpeza (DELETEs)",
       "item": [
         {
           "name": "Excluir item",

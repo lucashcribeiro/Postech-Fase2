@@ -15,6 +15,7 @@ import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RestController;
 
 import br.com.fiap.restaurantes.application.port.in.UsuarioUseCase;
+import br.com.fiap.restaurantes.infrastructure.web.dto.UsuarioCreateRequest;
 import br.com.fiap.restaurantes.infrastructure.web.dto.UsuarioRequest;
 import br.com.fiap.restaurantes.infrastructure.web.dto.UsuarioResponse;
 import br.com.fiap.restaurantes.infrastructure.web.mapper.WebMapper;
@@ -31,8 +32,8 @@ public class UsuarioController {
 	}
 
 	@PostMapping
-	public ResponseEntity<UsuarioResponse> criar(@Valid @RequestBody UsuarioRequest request) {
-		var usuario = usuarioUseCase.criar(request.nome(), request.email());
+	public ResponseEntity<UsuarioResponse> criar(@Valid @RequestBody UsuarioCreateRequest request) {
+		var usuario = usuarioUseCase.criar(request.nome(), request.email(), request.senha());
 		return ResponseEntity.status(HttpStatus.CREATED).body(WebMapper.toResponse(usuario));
 	}
 
