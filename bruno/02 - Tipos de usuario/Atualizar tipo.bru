@@ -1,0 +1,30 @@
+meta {
+  name: Atualizar tipo
+  type: http
+  seq: 3
+}
+
+put {
+  url: {{baseUrl}}/tipos-usuario/{{novoTipoId}}
+  body: json
+  auth: inherit
+}
+
+headers {
+  Content-Type: application/json
+}
+
+body:json {
+  {
+    "nome": "Gerente Geral"
+  }
+}
+
+tests {
+  test("Status 200", function() {
+    expect(res.getStatus()).to.equal(200);
+  });
+  test("Nome atualizado", function() {
+    expect(res.getBody().nome).to.eql("Gerente Geral");
+  });
+}

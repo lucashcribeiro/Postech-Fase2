@@ -1,0 +1,32 @@
+meta {
+  name: Criar item
+  type: http
+  seq: 1
+}
+
+post {
+  url: {{baseUrl}}/restaurantes/{{restauranteId}}/itens-cardapio
+  body: json
+  auth: inherit
+}
+
+headers {
+  Content-Type: application/json
+}
+
+body:json {
+  {
+    "nome": "Lasanha à Bolonhesa",
+    "descricao": "Lasanha artesanal com molho bolonhesa",
+    "preco": 49.90,
+    "apenasConsumoLocal": false,
+    "caminhoFoto": "/imagens/lasanha-bolonhesa.jpg"
+  }
+}
+
+tests {
+  test("Status 201", function() {
+    expect(res.getStatus()).to.equal(201);
+  });
+  bru.setVar("itemId", res.getBody().id);
+}

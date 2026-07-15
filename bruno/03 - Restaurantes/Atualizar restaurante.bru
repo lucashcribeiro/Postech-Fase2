@@ -1,0 +1,31 @@
+meta {
+  name: Atualizar restaurante
+  type: http
+  seq: 4
+}
+
+put {
+  url: {{baseUrl}}/restaurantes/{{restauranteId}}
+  body: json
+  auth: inherit
+}
+
+headers {
+  Content-Type: application/json
+}
+
+body:json {
+  {
+    "nome": "Cantina da Praça Atualizada",
+    "endereco": "Rua das Flores, 100",
+    "tipoCozinha": "Italiana",
+    "horarioFuncionamento": "Seg a Dom, 11h às 23h",
+    "donoUsuarioId": {{usuarioId}}
+  }
+}
+
+tests {
+  test("Status 200", function() {
+    expect(res.getStatus()).to.equal(200);
+  });
+}

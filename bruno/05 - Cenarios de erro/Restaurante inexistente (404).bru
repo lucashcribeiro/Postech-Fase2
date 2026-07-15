@@ -1,0 +1,17 @@
+meta {
+  name: Restaurante inexistente (404)
+  type: http
+  seq: 5
+}
+
+get {
+  url: {{baseUrl}}/restaurantes/99999
+  body: none
+  auth: inherit
+}
+
+tests {
+  test("Status 404", function() {
+    expect(res.getStatus()).to.equal(404);
+  });
+}

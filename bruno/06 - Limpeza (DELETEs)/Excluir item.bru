@@ -1,0 +1,25 @@
+meta {
+  name: Excluir item
+  type: http
+  seq: 1
+}
+
+delete {
+  url: {{baseUrl}}/itens-cardapio/{{itemId}}
+  body: json
+  auth: inherit
+}
+
+headers {
+  Content-Type: application/json
+}
+
+body:json {
+  {}
+}
+
+tests {
+  test("Status 204", function() {
+    expect(res.getStatus()).to.equal(204);
+  });
+}

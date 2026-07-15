@@ -1,0 +1,30 @@
+meta {
+  name: Login como Dono (refresh do token)
+  type: http
+  seq: 7
+}
+
+post {
+  url: {{baseUrl}}/auth/login
+  body: json
+  auth: none
+}
+
+headers {
+  Content-Type: application/json
+}
+
+body:json {
+  {
+    "email": "lucas@email.com",
+    "senha": "senha123"
+  }
+}
+
+tests {
+  test("Status 200", function() {
+    expect(res.getStatus()).to.equal(200);
+  });
+  // o token agora carrega a autoridade 'Dono de Restaurante' (JWT stateless)
+  bru.setVar("token", res.getBody().token);
+}

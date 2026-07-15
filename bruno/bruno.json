@@ -1,0 +1,9 @@
+{
+  "version": "1",
+  "name": "Gestao-Restaurantes-Fase-2",
+  "type": "collection",
+  "ignore": [
+    "node_modules",
+    ".git"
+  ]
+}

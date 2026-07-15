@@ -1,22 +1,52 @@
 {
   "info": {
     "name": "Gestao-Restaurantes-Fase-2",
-    "description": "Collection para demonstração do Tech Challenge Fase 2. Cobre autenticação (JWT), todos os endpoints da API (CRUDs de usuários, tipos de usuário, restaurantes e itens de cardápio), autorização por papel (RBAC), cenários de erro e limpeza final. Pode ser executada de ponta a ponta com 'Run collection'. A pasta 00 cadastra um usuário, o torna 'Dono de Restaurante' e faz login — o token fica na variável {{token}} e é enviado como Bearer nas demais chamadas.",
+    "description": "Collection Postman equivalente à pasta bruno/ (mesmos requests, bodies, testes e descrições). Cobre autenticação JWT, CRUDs, associação usuário↔tipo, vínculo usuário↔restaurante (donoUsuarioId), RBAC, cenários de erro e limpeza. Pasta 00: cadastra usuário, associa tipos e faz login — token em {{token}}. Scripts: pm.* . Para Bruno use a pasta bruno/.",
     "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
   },
   "auth": {
     "type": "bearer",
-    "bearer": [{ "key": "token", "value": "{{token}}", "type": "string" }]
+    "bearer": [
+      {
+        "key": "token",
+        "value": "{{token}}",
+        "type": "string"
+      }
+    ]
   },
   "variable": [
-    { "key": "baseUrl", "value": "http://localhost:8080" },
-    { "key": "token", "value": "" },
-    { "key": "usuarioId", "value": "" },
-    { "key": "clienteTipoId", "value": "" },
-    { "key": "donoTipoId", "value": "" },
-    { "key": "novoTipoId", "value": "" },
-    { "key": "restauranteId", "value": "" },
-    { "key": "itemId", "value": "" }
+    {
+      "key": "baseUrl",
+      "value": "http://localhost:8080"
+    },
+    {
+      "key": "token",
+      "value": ""
+    },
+    {
+      "key": "usuarioId",
+      "value": ""
+    },
+    {
+      "key": "clienteTipoId",
+      "value": ""
+    },
+    {
+      "key": "donoTipoId",
+      "value": ""
+    },
+    {
+      "key": "novoTipoId",
+      "value": ""
+    },
+    {
+      "key": "restauranteId",
+      "value": ""
+    },
+    {
+      "key": "itemId",
+      "value": ""
+    }
   ],
   "item": [
     {
@@ -24,150 +54,243 @@
       "item": [
         {
           "name": "Cadastrar usuario Lucas",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{baseUrl}}/usuarios",
+            "auth": {
+              "type": "noauth"
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"nome\": \"Lucas Ribeiro\",\n  \"email\": \"lucas@email.com\",\n  \"senha\": \"senha123\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
           "event": [
             {
               "listen": "test",
               "script": {
                 "exec": [
-                  "pm.test('Status 201', function () { pm.response.to.have.status(201); });",
+                  "pm.test('Status 201', function() {",
+                  "pm.expect(pm.response.code).to.equal(201);",
+                  "});",
                   "pm.collectionVariables.set('usuarioId', pm.response.json().id);"
-                ]
+                ],
+                "type": "text/javascript"
               }
             }
-          ],
-          "request": {
-            "auth": { "type": "noauth" },
-            "method": "POST",
-            "header": [{ "key": "Content-Type", "value": "application/json" }],
-            "body": {
-              "mode": "raw",
-              "raw": "{\n  \"nome\": \"Lucas Ribeiro\",\n  \"email\": \"lucas@email.com\",\n  \"senha\": \"senha123\"\n}"
-            },
-            "url": "{{baseUrl}}/usuarios"
-          }
+          ]
         },
         {
           "name": "Login inicial",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{baseUrl}}/auth/login",
+            "auth": {
+              "type": "noauth"
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"email\": \"lucas@email.com\",\n  \"senha\": \"senha123\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
           "event": [
             {
               "listen": "test",
               "script": {
                 "exec": [
-                  "pm.test('Status 200', function () { pm.response.to.have.status(200); });",
+                  "pm.test('Status 200', function() {",
+                  "pm.expect(pm.response.code).to.equal(200);",
+                  "});",
                   "pm.collectionVariables.set('token', pm.response.json().token);"
-                ]
+                ],
+                "type": "text/javascript"
               }
             }
-          ],
-          "request": {
-            "auth": { "type": "noauth" },
-            "method": "POST",
-            "header": [{ "key": "Content-Type", "value": "application/json" }],
-            "body": {
-              "mode": "raw",
-              "raw": "{\n  \"email\": \"lucas@email.com\",\n  \"senha\": \"senha123\"\n}"
-            },
-            "url": "{{baseUrl}}/auth/login"
-          }
+          ]
         },
         {
           "name": "Listar tipos do seed",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": "{{baseUrl}}/tipos-usuario"
+          },
           "event": [
             {
               "listen": "test",
               "script": {
                 "exec": [
-                  "pm.test('Status 200', function () { pm.response.to.have.status(200); });",
+                  "pm.test('Status 200', function() {",
+                  "pm.expect(pm.response.code).to.equal(200);",
+                  "});",
                   "const tipos = pm.response.json();",
                   "tipos.forEach(t => {",
-                  "  if (t.nome === 'Cliente') pm.collectionVariables.set('clienteTipoId', t.id);",
-                  "  if (t.nome === 'Dono de Restaurante') pm.collectionVariables.set('donoTipoId', t.id);",
+                  "if (t.nome === 'Cliente') pm.collectionVariables.set('clienteTipoId', t.id);",
+                  "if (t.nome === 'Dono de Restaurante') pm.collectionVariables.set('donoTipoId', t.id);",
                   "});"
-                ]
+                ],
+                "type": "text/javascript"
               }
             }
-          ],
-          "request": {
-            "method": "GET",
-            "url": "{{baseUrl}}/tipos-usuario"
-          }
+          ]
         },
         {
           "name": "Associar Cliente",
+          "request": {
+            "method": "PUT",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{baseUrl}}/usuarios/{{usuarioId}}/tipos-usuario/{{clienteTipoId}}",
+            "description": "Vincula o usuário ao TipoUsuario \"Cliente\" (N:N). Path: /usuarios/{usuarioId}/tipos-usuario/{tipoId} Body vazio — o vínculo é só pelos IDs na URL. Status esperado: 204",
+            "body": {
+              "mode": "raw",
+              "raw": "{}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
           "event": [
             {
               "listen": "test",
               "script": {
                 "exec": [
-                  "pm.test('Status 204', function () { pm.response.to.have.status(204); });"
-                ]
+                  "pm.test('Status 204', function() {",
+                  "pm.expect(pm.response.code).to.equal(204);",
+                  "});"
+                ],
+                "type": "text/javascript"
               }
             }
-          ],
-          "request": {
-            "method": "PUT",
-            "url": "{{baseUrl}}/usuarios/{{usuarioId}}/tipos-usuario/{{clienteTipoId}}"
-          }
+          ]
         },
         {
           "name": "Associar Dono de Restaurante",
+          "request": {
+            "method": "PUT",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{baseUrl}}/usuarios/{{usuarioId}}/tipos-usuario/{{donoTipoId}}",
+            "description": "Vincula o usuário ao TipoUsuario \"Dono de Restaurante\" (papel RBAC). Depois deste PUT, faça login de novo para o JWT carregar o papel. Ainda NÃO cria restaurante — só concede o tipo/papel.",
+            "body": {
+              "mode": "raw",
+              "raw": "{}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
           "event": [
             {
               "listen": "test",
               "script": {
                 "exec": [
-                  "pm.test('Status 204', function () { pm.response.to.have.status(204); });"
-                ]
+                  "pm.test('Status 204', function() {",
+                  "pm.expect(pm.response.code).to.equal(204);",
+                  "});"
+                ],
+                "type": "text/javascript"
               }
             }
-          ],
-          "request": {
-            "method": "PUT",
-            "url": "{{baseUrl}}/usuarios/{{usuarioId}}/tipos-usuario/{{donoTipoId}}"
-          }
+          ]
         },
         {
           "name": "Verificar tipos do usuario",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": "{{baseUrl}}/usuarios/{{usuarioId}}/tipos-usuario"
+          },
           "event": [
             {
               "listen": "test",
               "script": {
                 "exec": [
-                  "pm.test('Status 200', function () { pm.response.to.have.status(200); });",
-                  "pm.test('Dois tipos associados', function () { pm.expect(pm.response.json().length).to.eql(2); });"
-                ]
+                  "pm.test('Status 200', function() {",
+                  "pm.expect(pm.response.code).to.equal(200);",
+                  "});",
+                  "pm.test('Dois tipos associados', function() {",
+                  "pm.expect(pm.response.json().length).to.eql(2);",
+                  "});"
+                ],
+                "type": "text/javascript"
               }
             }
-          ],
-          "request": {
-            "method": "GET",
-            "url": "{{baseUrl}}/usuarios/{{usuarioId}}/tipos-usuario"
-          }
+          ]
         },
         {
           "name": "Login como Dono (refresh do token)",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{baseUrl}}/auth/login",
+            "auth": {
+              "type": "noauth"
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"email\": \"lucas@email.com\",\n  \"senha\": \"senha123\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
           "event": [
             {
               "listen": "test",
               "script": {
                 "exec": [
-                  "pm.test('Status 200', function () { pm.response.to.have.status(200); });",
+                  "pm.test('Status 200', function() {",
+                  "pm.expect(pm.response.code).to.equal(200);",
+                  "});",
                   "// o token agora carrega a autoridade 'Dono de Restaurante' (JWT stateless)",
                   "pm.collectionVariables.set('token', pm.response.json().token);"
-                ]
+                ],
+                "type": "text/javascript"
               }
             }
-          ],
-          "request": {
-            "auth": { "type": "noauth" },
-            "method": "POST",
-            "header": [{ "key": "Content-Type", "value": "application/json" }],
-            "body": {
-              "mode": "raw",
-              "raw": "{\n  \"email\": \"lucas@email.com\",\n  \"senha\": \"senha123\"\n}"
-            },
-            "url": "{{baseUrl}}/auth/login"
-          }
+          ]
         }
       ]
     },
@@ -176,60 +299,83 @@
       "item": [
         {
           "name": "Listar usuarios",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": "{{baseUrl}}/usuarios"
+          },
           "event": [
             {
               "listen": "test",
               "script": {
                 "exec": [
-                  "pm.test('Status 200', function () { pm.response.to.have.status(200); });"
-                ]
+                  "pm.test('Status 200', function() {",
+                  "pm.expect(pm.response.code).to.equal(200);",
+                  "});"
+                ],
+                "type": "text/javascript"
               }
             }
-          ],
-          "request": {
-            "method": "GET",
-            "url": "{{baseUrl}}/usuarios"
-          }
+          ]
         },
         {
           "name": "Consultar usuario",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": "{{baseUrl}}/usuarios/{{usuarioId}}"
+          },
           "event": [
             {
               "listen": "test",
               "script": {
                 "exec": [
-                  "pm.test('Status 200', function () { pm.response.to.have.status(200); });"
-                ]
+                  "pm.test('Status 200', function() {",
+                  "pm.expect(pm.response.code).to.equal(200);",
+                  "});"
+                ],
+                "type": "text/javascript"
               }
             }
-          ],
-          "request": {
-            "method": "GET",
-            "url": "{{baseUrl}}/usuarios/{{usuarioId}}"
-          }
+          ]
         },
         {
           "name": "Atualizar usuario",
+          "request": {
+            "method": "PUT",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{baseUrl}}/usuarios/{{usuarioId}}",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"nome\": \"Lucas Ribeiro Atualizado\",\n  \"email\": \"lucas@email.com\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
           "event": [
             {
               "listen": "test",
               "script": {
                 "exec": [
-                  "pm.test('Status 200', function () { pm.response.to.have.status(200); });",
-                  "pm.test('Nome atualizado', function () { pm.expect(pm.response.json().nome).to.eql('Lucas Ribeiro Atualizado'); });"
-                ]
+                  "pm.test('Status 200', function() {",
+                  "pm.expect(pm.response.code).to.equal(200);",
+                  "});",
+                  "pm.test('Nome atualizado', function() {",
+                  "pm.expect(pm.response.json().nome).to.eql(\"Lucas Ribeiro Atualizado\");",
+                  "});"
+                ],
+                "type": "text/javascript"
               }
             }
-          ],
-          "request": {
-            "method": "PUT",
-            "header": [{ "key": "Content-Type", "value": "application/json" }],
-            "body": {
-              "mode": "raw",
-              "raw": "{\n  \"nome\": \"Lucas Ribeiro Atualizado\",\n  \"email\": \"lucas@email.com\"\n}"
-            },
-            "url": "{{baseUrl}}/usuarios/{{usuarioId}}"
-          }
+          ]
         }
       ]
     },
@@ -238,66 +384,98 @@
       "item": [
         {
           "name": "Criar tipo Gerente",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{baseUrl}}/tipos-usuario",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"nome\": \"Gerente\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
           "event": [
             {
               "listen": "test",
               "script": {
                 "exec": [
-                  "pm.test('Status 201', function () { pm.response.to.have.status(201); });",
+                  "pm.test('Status 201', function() {",
+                  "pm.expect(pm.response.code).to.equal(201);",
+                  "});",
                   "pm.collectionVariables.set('novoTipoId', pm.response.json().id);"
-                ]
+                ],
+                "type": "text/javascript"
               }
             }
-          ],
-          "request": {
-            "method": "POST",
-            "header": [{ "key": "Content-Type", "value": "application/json" }],
-            "body": {
-              "mode": "raw",
-              "raw": "{\n  \"nome\": \"Gerente\"\n}"
-            },
-            "url": "{{baseUrl}}/tipos-usuario"
-          }
+          ]
         },
         {
           "name": "Consultar tipo",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": "{{baseUrl}}/tipos-usuario/{{novoTipoId}}"
+          },
           "event": [
             {
               "listen": "test",
               "script": {
                 "exec": [
-                  "pm.test('Status 200', function () { pm.response.to.have.status(200); });"
-                ]
+                  "pm.test('Status 200', function() {",
+                  "pm.expect(pm.response.code).to.equal(200);",
+                  "});"
+                ],
+                "type": "text/javascript"
               }
             }
-          ],
-          "request": {
-            "method": "GET",
-            "url": "{{baseUrl}}/tipos-usuario/{{novoTipoId}}"
-          }
+          ]
         },
         {
           "name": "Atualizar tipo",
+          "request": {
+            "method": "PUT",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{baseUrl}}/tipos-usuario/{{novoTipoId}}",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"nome\": \"Gerente Geral\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
           "event": [
             {
               "listen": "test",
               "script": {
                 "exec": [
-                  "pm.test('Status 200', function () { pm.response.to.have.status(200); });",
-                  "pm.test('Nome atualizado', function () { pm.expect(pm.response.json().nome).to.eql('Gerente Geral'); });"
-                ]
+                  "pm.test('Status 200', function() {",
+                  "pm.expect(pm.response.code).to.equal(200);",
+                  "});",
+                  "pm.test('Nome atualizado', function() {",
+                  "pm.expect(pm.response.json().nome).to.eql(\"Gerente Geral\");",
+                  "});"
+                ],
+                "type": "text/javascript"
               }
             }
-          ],
-          "request": {
-            "method": "PUT",
-            "header": [{ "key": "Content-Type", "value": "application/json" }],
-            "body": {
-              "mode": "raw",
-              "raw": "{\n  \"nome\": \"Gerente Geral\"\n}"
-            },
-            "url": "{{baseUrl}}/tipos-usuario/{{novoTipoId}}"
-          }
+          ]
         }
       ]
     },
@@ -306,82 +484,117 @@
       "item": [
         {
           "name": "Criar restaurante",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{baseUrl}}/restaurantes",
+            "description": "Vincula o usuário ao restaurante como DONO via campo donoUsuarioId. Pré-requisitos: 1) usuário associado ao tipo \"Dono de Restaurante\" 2) login de novo (token com o papel) donoUsuarioId deve ser um usuarioId existente.",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n    \"nome\": \"Cantina da Praça\",\n    \"endereco\": \"Rua das Flores, 100\",\n    \"tipoCozinha\": \"Italiana\",\n    \"horarioFuncionamento\": \"Seg a Sáb, 11h às 23h\",\n    \"donoUsuarioId\": {{usuarioId}}\n  }",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
           "event": [
             {
               "listen": "test",
               "script": {
                 "exec": [
-                  "pm.test('Status 201', function () { pm.response.to.have.status(201); });",
+                  "pm.test('Status 201', function() {",
+                  "pm.expect(pm.response.code).to.equal(201);",
+                  "});",
                   "pm.collectionVariables.set('restauranteId', pm.response.json().id);"
-                ]
+                ],
+                "type": "text/javascript"
               }
             }
-          ],
-          "request": {
-            "method": "POST",
-            "header": [{ "key": "Content-Type", "value": "application/json" }],
-            "body": {
-              "mode": "raw",
-              "raw": "{\n  \"nome\": \"Cantina da Praça\",\n  \"endereco\": \"Rua das Flores, 100\",\n  \"tipoCozinha\": \"Italiana\",\n  \"horarioFuncionamento\": \"Seg a Sáb, 11h às 23h\",\n  \"donoUsuarioId\": {{usuarioId}}\n}"
-            },
-            "url": "{{baseUrl}}/restaurantes"
-          }
+          ]
         },
         {
           "name": "Listar restaurantes",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": "{{baseUrl}}/restaurantes"
+          },
           "event": [
             {
               "listen": "test",
               "script": {
                 "exec": [
-                  "pm.test('Status 200', function () { pm.response.to.have.status(200); });"
-                ]
+                  "pm.test('Status 200', function() {",
+                  "pm.expect(pm.response.code).to.equal(200);",
+                  "});"
+                ],
+                "type": "text/javascript"
               }
             }
-          ],
-          "request": {
-            "method": "GET",
-            "url": "{{baseUrl}}/restaurantes"
-          }
+          ]
         },
         {
           "name": "Consultar restaurante",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": "{{baseUrl}}/restaurantes/{{restauranteId}}"
+          },
           "event": [
             {
               "listen": "test",
               "script": {
                 "exec": [
-                  "pm.test('Status 200', function () { pm.response.to.have.status(200); });"
-                ]
+                  "pm.test('Status 200', function() {",
+                  "pm.expect(pm.response.code).to.equal(200);",
+                  "});"
+                ],
+                "type": "text/javascript"
               }
             }
-          ],
-          "request": {
-            "method": "GET",
-            "url": "{{baseUrl}}/restaurantes/{{restauranteId}}"
-          }
+          ]
         },
         {
           "name": "Atualizar restaurante",
+          "request": {
+            "method": "PUT",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{baseUrl}}/restaurantes/{{restauranteId}}",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n    \"nome\": \"Cantina da Praça Atualizada\",\n    \"endereco\": \"Rua das Flores, 100\",\n    \"tipoCozinha\": \"Italiana\",\n    \"horarioFuncionamento\": \"Seg a Dom, 11h às 23h\",\n    \"donoUsuarioId\": {{usuarioId}}\n  }",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
           "event": [
             {
               "listen": "test",
               "script": {
                 "exec": [
-                  "pm.test('Status 200', function () { pm.response.to.have.status(200); });"
-                ]
+                  "pm.test('Status 200', function() {",
+                  "pm.expect(pm.response.code).to.equal(200);",
+                  "});"
+                ],
+                "type": "text/javascript"
               }
             }
-          ],
-          "request": {
-            "method": "PUT",
-            "header": [{ "key": "Content-Type", "value": "application/json" }],
-            "body": {
-              "mode": "raw",
-              "raw": "{\n  \"nome\": \"Cantina da Praça Atualizada\",\n  \"endereco\": \"Rua das Flores, 100\",\n  \"tipoCozinha\": \"Italiana\",\n  \"horarioFuncionamento\": \"Seg a Dom, 11h às 23h\",\n  \"donoUsuarioId\": {{usuarioId}}\n}"
-            },
-            "url": "{{baseUrl}}/restaurantes/{{restauranteId}}"
-          }
+          ]
         }
       ]
     },
@@ -390,83 +603,119 @@
       "item": [
         {
           "name": "Criar item",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{baseUrl}}/restaurantes/{{restauranteId}}/itens-cardapio",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"nome\": \"Lasanha à Bolonhesa\",\n  \"descricao\": \"Lasanha artesanal com molho bolonhesa\",\n  \"preco\": 49.9,\n  \"apenasConsumoLocal\": false,\n  \"caminhoFoto\": \"/imagens/lasanha-bolonhesa.jpg\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
           "event": [
             {
               "listen": "test",
               "script": {
                 "exec": [
-                  "pm.test('Status 201', function () { pm.response.to.have.status(201); });",
+                  "pm.test('Status 201', function() {",
+                  "pm.expect(pm.response.code).to.equal(201);",
+                  "});",
                   "pm.collectionVariables.set('itemId', pm.response.json().id);"
-                ]
+                ],
+                "type": "text/javascript"
               }
             }
-          ],
-          "request": {
-            "method": "POST",
-            "header": [{ "key": "Content-Type", "value": "application/json" }],
-            "body": {
-              "mode": "raw",
-              "raw": "{\n  \"nome\": \"Lasanha à Bolonhesa\",\n  \"descricao\": \"Lasanha artesanal com molho bolonhesa\",\n  \"preco\": 49.90,\n  \"apenasConsumoLocal\": false,\n  \"caminhoFoto\": \"/imagens/lasanha-bolonhesa.jpg\"\n}"
-            },
-            "url": "{{baseUrl}}/restaurantes/{{restauranteId}}/itens-cardapio"
-          }
+          ]
         },
         {
           "name": "Listar cardapio",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": "{{baseUrl}}/restaurantes/{{restauranteId}}/itens-cardapio"
+          },
           "event": [
             {
               "listen": "test",
               "script": {
                 "exec": [
-                  "pm.test('Status 200', function () { pm.response.to.have.status(200); });"
-                ]
+                  "pm.test('Status 200', function() {",
+                  "pm.expect(pm.response.code).to.equal(200);",
+                  "});"
+                ],
+                "type": "text/javascript"
               }
             }
-          ],
-          "request": {
-            "method": "GET",
-            "url": "{{baseUrl}}/restaurantes/{{restauranteId}}/itens-cardapio"
-          }
+          ]
         },
         {
           "name": "Consultar item",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": "{{baseUrl}}/itens-cardapio/{{itemId}}"
+          },
           "event": [
             {
               "listen": "test",
               "script": {
                 "exec": [
-                  "pm.test('Status 200', function () { pm.response.to.have.status(200); });"
-                ]
+                  "pm.test('Status 200', function() {",
+                  "pm.expect(pm.response.code).to.equal(200);",
+                  "});"
+                ],
+                "type": "text/javascript"
               }
             }
-          ],
-          "request": {
-            "method": "GET",
-            "url": "{{baseUrl}}/itens-cardapio/{{itemId}}"
-          }
+          ]
         },
         {
           "name": "Atualizar item",
+          "request": {
+            "method": "PUT",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{baseUrl}}/itens-cardapio/{{itemId}}",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"nome\": \"Lasanha à Bolonhesa\",\n  \"descricao\": \"Lasanha artesanal atualizada\",\n  \"preco\": 54.9,\n  \"apenasConsumoLocal\": false,\n  \"caminhoFoto\": \"/imagens/lasanha-bolonhesa.jpg\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
           "event": [
             {
               "listen": "test",
               "script": {
                 "exec": [
-                  "pm.test('Status 200', function () { pm.response.to.have.status(200); });",
-                  "pm.test('Preço atualizado', function () { pm.expect(pm.response.json().preco).to.eql(54.9); });"
-                ]
+                  "pm.test('Status 200', function() {",
+                  "pm.expect(pm.response.code).to.equal(200);",
+                  "});",
+                  "pm.test('Preço atualizado', function() {",
+                  "pm.expect(pm.response.json().preco).to.eql(54.9);",
+                  "});"
+                ],
+                "type": "text/javascript"
               }
             }
-          ],
-          "request": {
-            "method": "PUT",
-            "header": [{ "key": "Content-Type", "value": "application/json" }],
-            "body": {
-              "mode": "raw",
-              "raw": "{\n  \"nome\": \"Lasanha à Bolonhesa\",\n  \"descricao\": \"Lasanha artesanal atualizada\",\n  \"preco\": 54.90,\n  \"apenasConsumoLocal\": false,\n  \"caminhoFoto\": \"/imagens/lasanha-bolonhesa.jpg\"\n}"
-            },
-            "url": "{{baseUrl}}/itens-cardapio/{{itemId}}"
-          }
+          ]
         }
       ]
     },
@@ -475,122 +724,177 @@
       "item": [
         {
           "name": "Sem token (401)",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": "{{baseUrl}}/usuarios",
+            "auth": {
+              "type": "noauth"
+            }
+          },
           "event": [
             {
               "listen": "test",
               "script": {
                 "exec": [
-                  "pm.test('Status 401', function () { pm.response.to.have.status(401); });"
-                ]
+                  "pm.test('Status 401', function() {",
+                  "pm.expect(pm.response.code).to.equal(401);",
+                  "});"
+                ],
+                "type": "text/javascript"
               }
             }
-          ],
-          "request": {
-            "auth": { "type": "noauth" },
-            "method": "GET",
-            "url": "{{baseUrl}}/usuarios"
-          }
+          ]
         },
         {
           "name": "Email duplicado (409)",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{baseUrl}}/usuarios",
+            "auth": {
+              "type": "noauth"
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"nome\": \"Outro Lucas\",\n  \"email\": \"lucas@email.com\",\n  \"senha\": \"senha123\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
           "event": [
             {
               "listen": "test",
               "script": {
                 "exec": [
-                  "pm.test('Status 409', function () { pm.response.to.have.status(409); });"
-                ]
+                  "pm.test('Status 409', function() {",
+                  "pm.expect(pm.response.code).to.equal(409);",
+                  "});"
+                ],
+                "type": "text/javascript"
               }
             }
-          ],
-          "request": {
-            "auth": { "type": "noauth" },
-            "method": "POST",
-            "header": [{ "key": "Content-Type", "value": "application/json" }],
-            "body": {
-              "mode": "raw",
-              "raw": "{\n  \"nome\": \"Outro Lucas\",\n  \"email\": \"lucas@email.com\",\n  \"senha\": \"senha123\"\n}"
-            },
-            "url": "{{baseUrl}}/usuarios"
-          }
+          ]
         },
         {
           "name": "Preco negativo (400)",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{baseUrl}}/restaurantes/{{restauranteId}}/itens-cardapio",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"nome\": \"Prato invalido\",\n  \"descricao\": \"Desc\",\n  \"preco\": -10,\n  \"apenasConsumoLocal\": true,\n  \"caminhoFoto\": \"/foto.jpg\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
           "event": [
             {
               "listen": "test",
               "script": {
                 "exec": [
-                  "pm.test('Status 400', function () { pm.response.to.have.status(400); });"
-                ]
+                  "pm.test('Status 400', function() {",
+                  "pm.expect(pm.response.code).to.equal(400);",
+                  "});"
+                ],
+                "type": "text/javascript"
               }
             }
-          ],
-          "request": {
-            "method": "POST",
-            "header": [{ "key": "Content-Type", "value": "application/json" }],
-            "body": {
-              "mode": "raw",
-              "raw": "{\n  \"nome\": \"Prato invalido\",\n  \"descricao\": \"Desc\",\n  \"preco\": -10,\n  \"apenasConsumoLocal\": true,\n  \"caminhoFoto\": \"/foto.jpg\"\n}"
-            },
-            "url": "{{baseUrl}}/restaurantes/{{restauranteId}}/itens-cardapio"
-          }
+          ]
         },
         {
           "name": "Dono inexistente (404)",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{baseUrl}}/restaurantes",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"nome\": \"Ghost\",\n  \"endereco\": \"Rua X\",\n  \"tipoCozinha\": \"Variada\",\n  \"horarioFuncionamento\": \"10h-20h\",\n  \"donoUsuarioId\": 99999\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
           "event": [
             {
               "listen": "test",
               "script": {
                 "exec": [
-                  "pm.test('Status 404', function () { pm.response.to.have.status(404); });"
-                ]
+                  "pm.test('Status 404', function() {",
+                  "pm.expect(pm.response.code).to.equal(404);",
+                  "});"
+                ],
+                "type": "text/javascript"
               }
             }
-          ],
-          "request": {
-            "method": "POST",
-            "header": [{ "key": "Content-Type", "value": "application/json" }],
-            "body": {
-              "mode": "raw",
-              "raw": "{\n  \"nome\": \"Ghost\",\n  \"endereco\": \"Rua X\",\n  \"tipoCozinha\": \"Variada\",\n  \"horarioFuncionamento\": \"10h-20h\",\n  \"donoUsuarioId\": 99999\n}"
-            },
-            "url": "{{baseUrl}}/restaurantes"
-          }
+          ]
         },
         {
           "name": "Restaurante inexistente (404)",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": "{{baseUrl}}/restaurantes/99999"
+          },
           "event": [
             {
               "listen": "test",
               "script": {
                 "exec": [
-                  "pm.test('Status 404', function () { pm.response.to.have.status(404); });"
-                ]
+                  "pm.test('Status 404', function() {",
+                  "pm.expect(pm.response.code).to.equal(404);",
+                  "});"
+                ],
+                "type": "text/javascript"
               }
             }
-          ],
-          "request": {
-            "method": "GET",
-            "url": "{{baseUrl}}/restaurantes/99999"
-          }
+          ]
         },
         {
           "name": "Id com formato invalido (400)",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": "{{baseUrl}}/usuarios/abc"
+          },
           "event": [
             {
               "listen": "test",
               "script": {
                 "exec": [
-                  "pm.test('Status 400', function () { pm.response.to.have.status(400); });"
-                ]
+                  "pm.test('Status 400', function() {",
+                  "pm.expect(pm.response.code).to.equal(400);",
+                  "});"
+                ],
+                "type": "text/javascript"
               }
             }
-          ],
-          "request": {
-            "method": "GET",
-            "url": "{{baseUrl}}/usuarios/abc"
-          }
+          ]
         }
       ]
     },
@@ -599,88 +903,178 @@
       "item": [
         {
           "name": "Excluir item",
+          "request": {
+            "method": "DELETE",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{baseUrl}}/itens-cardapio/{{itemId}}",
+            "body": {
+              "mode": "raw",
+              "raw": "{}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
           "event": [
             {
               "listen": "test",
               "script": {
                 "exec": [
-                  "pm.test('Status 204', function () { pm.response.to.have.status(204); });"
-                ]
+                  "pm.test('Status 204', function() {",
+                  "pm.expect(pm.response.code).to.equal(204);",
+                  "});"
+                ],
+                "type": "text/javascript"
               }
             }
-          ],
-          "request": {
-            "method": "DELETE",
-            "url": "{{baseUrl}}/itens-cardapio/{{itemId}}"
-          }
+          ]
         },
         {
           "name": "Excluir restaurante",
+          "request": {
+            "method": "DELETE",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{baseUrl}}/restaurantes/{{restauranteId}}",
+            "body": {
+              "mode": "raw",
+              "raw": "{}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
           "event": [
             {
               "listen": "test",
               "script": {
                 "exec": [
-                  "pm.test('Status 204', function () { pm.response.to.have.status(204); });"
-                ]
+                  "pm.test('Status 204', function() {",
+                  "pm.expect(pm.response.code).to.equal(204);",
+                  "});"
+                ],
+                "type": "text/javascript"
               }
             }
-          ],
-          "request": {
-            "method": "DELETE",
-            "url": "{{baseUrl}}/restaurantes/{{restauranteId}}"
-          }
+          ]
         },
         {
           "name": "Desassociar tipo Cliente",
+          "request": {
+            "method": "DELETE",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{baseUrl}}/usuarios/{{usuarioId}}/tipos-usuario/{{clienteTipoId}}",
+            "body": {
+              "mode": "raw",
+              "raw": "{}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
           "event": [
             {
               "listen": "test",
               "script": {
                 "exec": [
-                  "pm.test('Status 204', function () { pm.response.to.have.status(204); });"
-                ]
+                  "pm.test('Status 204', function() {",
+                  "pm.expect(pm.response.code).to.equal(204);",
+                  "});"
+                ],
+                "type": "text/javascript"
               }
             }
-          ],
-          "request": {
-            "method": "DELETE",
-            "url": "{{baseUrl}}/usuarios/{{usuarioId}}/tipos-usuario/{{clienteTipoId}}"
-          }
+          ]
         },
         {
           "name": "Excluir tipo Gerente",
+          "request": {
+            "method": "DELETE",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{baseUrl}}/tipos-usuario/{{novoTipoId}}",
+            "body": {
+              "mode": "raw",
+              "raw": "{}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
           "event": [
             {
               "listen": "test",
               "script": {
                 "exec": [
-                  "pm.test('Status 204', function () { pm.response.to.have.status(204); });"
-                ]
+                  "pm.test('Status 204', function() {",
+                  "pm.expect(pm.response.code).to.equal(204);",
+                  "});"
+                ],
+                "type": "text/javascript"
               }
             }
-          ],
-          "request": {
-            "method": "DELETE",
-            "url": "{{baseUrl}}/tipos-usuario/{{novoTipoId}}"
-          }
+          ]
         },
         {
           "name": "Excluir usuario",
+          "request": {
+            "method": "DELETE",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{baseUrl}}/usuarios/{{usuarioId}}",
+            "body": {
+              "mode": "raw",
+              "raw": "{}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
           "event": [
             {
               "listen": "test",
               "script": {
                 "exec": [
-                  "pm.test('Status 204', function () { pm.response.to.have.status(204); });"
-                ]
+                  "pm.test('Status 204', function() {",
+                  "pm.expect(pm.response.code).to.equal(204);",
+                  "});"
+                ],
+                "type": "text/javascript"
               }
             }
-          ],
-          "request": {
-            "method": "DELETE",
-            "url": "{{baseUrl}}/usuarios/{{usuarioId}}"
-          }
+          ]
         }
       ]
     }

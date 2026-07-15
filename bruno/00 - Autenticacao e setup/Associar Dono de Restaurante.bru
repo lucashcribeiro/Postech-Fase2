@@ -1,0 +1,31 @@
+meta {
+  name: Associar Dono de Restaurante
+  type: http
+  seq: 5
+}
+
+put {
+  url: {{baseUrl}}/usuarios/{{usuarioId}}/tipos-usuario/{{donoTipoId}}
+  body: json
+  auth: inherit
+}
+
+headers {
+  Content-Type: application/json
+}
+
+body:json {
+  {}
+}
+
+docs {
+  Vincula o usuário ao TipoUsuario "Dono de Restaurante" (papel RBAC).
+  Depois deste PUT, faça login de novo para o JWT carregar o papel.
+  Ainda NÃO cria restaurante — só concede o tipo/papel.
+}
+
+tests {
+  test("Status 204", function() {
+    expect(res.getStatus()).to.equal(204);
+  });
+}

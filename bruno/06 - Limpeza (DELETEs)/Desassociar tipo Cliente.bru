@@ -1,0 +1,25 @@
+meta {
+  name: Desassociar tipo Cliente
+  type: http
+  seq: 3
+}
+
+delete {
+  url: {{baseUrl}}/usuarios/{{usuarioId}}/tipos-usuario/{{clienteTipoId}}
+  body: json
+  auth: inherit
+}
+
+headers {
+  Content-Type: application/json
+}
+
+body:json {
+  {}
+}
+
+tests {
+  test("Status 204", function() {
+    expect(res.getStatus()).to.equal(204);
+  });
+}

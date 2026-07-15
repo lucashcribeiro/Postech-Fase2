@@ -1,0 +1,29 @@
+meta {
+  name: Email duplicado (409)
+  type: http
+  seq: 2
+}
+
+post {
+  url: {{baseUrl}}/usuarios
+  body: json
+  auth: none
+}
+
+headers {
+  Content-Type: application/json
+}
+
+body:json {
+  {
+    "nome": "Outro Lucas",
+    "email": "lucas@email.com",
+    "senha": "senha123"
+  }
+}
+
+tests {
+  test("Status 409", function() {
+    expect(res.getStatus()).to.equal(409);
+  });
+}

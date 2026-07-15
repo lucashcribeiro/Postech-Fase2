@@ -1,0 +1,30 @@
+meta {
+  name: Cadastrar usuario Lucas
+  type: http
+  seq: 1
+}
+
+post {
+  url: {{baseUrl}}/usuarios
+  body: json
+  auth: none
+}
+
+headers {
+  Content-Type: application/json
+}
+
+body:json {
+  {
+    "nome": "Lucas Ribeiro",
+    "email": "lucas@email.com",
+    "senha": "senha123"
+  }
+}
+
+tests {
+  test("Status 201", function() {
+    expect(res.getStatus()).to.equal(201);
+  });
+  bru.setVar("usuarioId", res.getBody().id);
+}

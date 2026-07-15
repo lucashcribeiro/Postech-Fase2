@@ -1,0 +1,20 @@
+meta {
+  name: Verificar tipos do usuario
+  type: http
+  seq: 6
+}
+
+get {
+  url: {{baseUrl}}/usuarios/{{usuarioId}}/tipos-usuario
+  body: none
+  auth: inherit
+}
+
+tests {
+  test("Status 200", function() {
+    expect(res.getStatus()).to.equal(200);
+  });
+  test("Dois tipos associados", function() {
+    expect(res.getBody().length).to.eql(2);
+  });
+}

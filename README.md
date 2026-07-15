@@ -42,7 +42,7 @@ Cada caso de uso executa em **uma única transação**, demarcada na porta de en
 
 ```mermaid
 flowchart LR
-    cliente["Cliente HTTP<br/>(Postman / Swagger UI)"] -->|REST + JSON| api
+    cliente["Cliente HTTP<br/>(Bruno / Postman / Swagger UI)"] -->|REST + JSON| api
 
     subgraph api["gestao-restaurantes-api — Spring Boot 3.5 / Java 21"]
         web["infrastructure.web<br/>controllers + DTOs"] --> uc["application<br/>casos de uso (POJO)<br/>transação por caso de uso"]
@@ -52,7 +52,7 @@ flowchart LR
     end
 
     pers -->|JDBC| db[("PostgreSQL 16")]
-    flyway["Flyway<br/>(migrações V1..V3)"] --> db
+    flyway["Flyway<br/>(migrações V1..V4)"] --> db
 ```
 
 ### Decisões arquiteturais (ADRs)
@@ -205,25 +205,43 @@ Especificação OpenAPI (JSON): `http://localhost:8080/v3/api-docs`
 | PUT | `/itens-cardapio/{id}` | 200 |
 | DELETE | `/itens-cardapio/{id}` | 204 |
 
-### Exemplos JSON
+### Exemplos JSON (corpo dos endpoints — exceto GET)
 
-Cadastrar usuário (`POST /usuarios`, público):
+GETs e DELETEs não exigem body. Associações (`PUT`/`DELETE` de tipos no usuário) também usam só path params (`{}` opcional).
+
+**POST `/usuarios`** (público — cadastro):
 
 ```json
 { "nome": "Lucas Ribeiro", "email": "lucas@email.com", "senha": "senha123" }
 ```
 
-Autenticar (`POST /auth/login`) → devolve o token:
+**POST `/auth/login`** (público) → resposta `{ "token": "...", "tipo": "Bearer" }`:
 
 ```json
 { "email": "lucas@email.com", "senha": "senha123" }
 ```
 
+**PUT `/usuarios/{id}`** (autenticado — sem senha):
+
 ```json
-{ "token": "eyJhbGciOiJIUzI1NiJ9...", "tipo": "Bearer" }
+{ "nome": "Lucas Ribeiro Atualizado", "email": "lucas@email.com" }
 ```
 
-Criar restaurante (envie `Authorization: Bearer <token>` de um `Dono de Restaurante`):
+**POST `/tipos-usuario`** / **PUT `/tipos-usuario/{id}`**:
+
+```json
+{ "nome": "Gerente" }
+```
+
+**PUT `/usuarios/{usuarioId}/tipos-usuario/{tipoId}`** — vincula usuário ↔ tipo (N:N); path define o vínculo:
+
+```json
+{}
+```
+
+Ex.: `PUT /usuarios/1/tipos-usuario/2` associa o usuário `1` ao tipo `Dono de Restaurante`. Confira com `GET /usuarios/1/tipos-usuario`.
+
+**POST `/restaurantes`** / **PUT `/restaurantes/{id}`** — vincula usuário ↔ restaurante como **dono** pelo campo `donoUsuarioId` (exige papel `Dono de Restaurante` no token):
 
 ```json
 {
@@ -235,7 +253,9 @@ Criar restaurante (envie `Authorization: Bearer <token>` de um `Dono de Restaura
 }
 ```
 
-Criar item:
+Ordem típica: associar tipo `Dono de Restaurante` → login de novo → `POST /restaurantes` com `donoUsuarioId` = id do usuário.
+
+**POST `/restaurantes/{restauranteId}/itens-cardapio`** / **PUT `/itens-cardapio/{id}`**:
 
 ```json
 {
@@ -268,9 +288,16 @@ Relatório JaCoCo: `target/site/jacoco/index.html` (mínimo 80%, verificado no b
 
 > Os **testes de integração** ([`GestaoRestaurantesIntegrationTest`](src/test/java/br/com/fiap/restaurantes/GestaoRestaurantesIntegrationTest.java)) sobem um PostgreSQL real via Testcontainers e **exigem Docker em execução**. Sem Docker, são pulados com aviso e apenas os testes unitários e de arquitetura rodam. No CI (GitHub Actions) eles executam sempre.
 
-Collection Postman: [`postman/Gestao-Restaurantes-Fase-2.postman_collection.json`](postman/Gestao-Restaurantes-Fase-2.postman_collection.json)
+Há **duas collections equivalentes** (mesmos endpoints e fluxo):
 
-A collection cobre **todos os endpoints da API** (CRUDs completos, associações, cenários de erro com asserções de status e uma pasta final de limpeza com os DELETEs) e pode ser executada de ponta a ponta com *Run collection*. Variável `baseUrl` padrão: `http://localhost:8080`.
+| Cliente | Onde | Como abrir |
+|---------|------|------------|
+| **Bruno** | pasta [`bruno/`](bruno/) | *Open Collection* → selecione a pasta; ambiente **Local**. Scripts: `bru.setVar` |
+| **Postman** | [`postman/Gestao-Restaurantes-Fase-2.postman_collection.json`](postman/Gestao-Restaurantes-Fase-2.postman_collection.json) | *Import* → arquivo JSON. Scripts: `pm.*` |
+
+Não misture: collection Postman importada no Bruno quebra (`pm is not defined`). Use cada uma no cliente correspondente.
+
+Ambas cobrem CRUDs, associação usuário↔tipo, vínculo usuário↔restaurante (`donoUsuarioId`), cenários de erro e limpeza (DELETEs). `baseUrl` padrão: `http://localhost:8080`.
 
 ## Decisões e limitações
 
@@ -287,6 +314,6 @@ A collection cobre **todos os endpoints da API** (CRUDs completos, associações
 
 - Código-fonte neste repositório
 - Docker Compose (`docker compose up --build`)
-- Collection Postman (todos os endpoints + cenários de erro)
+- Collections Bruno (`bruno/`) e Postman (`postman/…`) — equivalentes
 - Swagger UI: `http://localhost:8080/swagger-ui.html`
 - Vídeo (~5 min): *link a publicar*
