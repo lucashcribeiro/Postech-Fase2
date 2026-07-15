@@ -4,13 +4,12 @@
 
 ## Contexto
 
-`GET /usuarios` e `GET /restaurantes` retornam todos os registros. Além disso, `findAllWithTipos` usa `join fetch` de coleção, que o Hibernate não consegue paginar em SQL (paginaria em memória).
+`GET /usuarios` e `GET /restaurantes` devolvem todos os registros de uma vez. Some a isso o fato de `findAllWithTipos` usar `join fetch` de coleção, que o Hibernate não sabe paginar em SQL — ele até pagina, mas em memória, o que não resolve nada.
 
 ## Decisão
 
-Não paginar nesta fase. O volume de dados da demo (dezenas de registros) não justifica o custo de mudar o contrato das portas e o formato de resposta da API.
+Não vou paginar nesta fase. O volume da demo é de dezenas de registros, e paginar de verdade custaria mudar o contrato das portas de entrada e o formato de resposta da API — esforço que não se paga no escopo atual.
 
 ## Consequências
 
-- Contrato simples: as listagens devolvem arrays JSON diretos.
-- Para paginar no futuro: introduzir parâmetros página/tamanho nas portas de entrada e trocar o `join fetch` por busca em duas etapas (ids paginados + fetch dos tipos).
+O contrato fica simples: as listagens são arrays JSON diretos. Quando o volume justificar, o caminho já está claro — adicionar página e tamanho nas portas de entrada e trocar o `join fetch` por uma busca em duas etapas: primeiro os ids paginados, depois o fetch dos tipos.

@@ -1,0 +1,31 @@
+meta {
+  name: Dono inexistente (404)
+  type: http
+  seq: 4
+}
+
+post {
+  url: {{baseUrl}}/restaurantes
+  body: json
+  auth: inherit
+}
+
+headers {
+  Content-Type: application/json
+}
+
+body:json {
+  {
+    "nome": "Ghost",
+    "endereco": "Rua X",
+    "tipoCozinha": "Variada",
+    "horarioFuncionamento": "10h-20h",
+    "donoUsuarioId": 99999
+  }
+}
+
+tests {
+  test("Status 404", function() {
+    expect(res.getStatus()).to.equal(404);
+  });
+}

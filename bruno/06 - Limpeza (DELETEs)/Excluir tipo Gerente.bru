@@ -1,0 +1,25 @@
+meta {
+  name: Excluir tipo Gerente
+  type: http
+  seq: 4
+}
+
+delete {
+  url: {{baseUrl}}/tipos-usuario/{{novoTipoId}}
+  body: json
+  auth: inherit
+}
+
+headers {
+  Content-Type: application/json
+}
+
+body:json {
+  {}
+}
+
+tests {
+  test("Status 204", function() {
+    expect(res.getStatus()).to.equal(204);
+  });
+}

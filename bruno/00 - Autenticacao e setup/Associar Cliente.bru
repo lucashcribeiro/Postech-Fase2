@@ -1,0 +1,32 @@
+meta {
+  name: Associar Cliente
+  type: http
+  seq: 4
+}
+
+put {
+  url: {{baseUrl}}/usuarios/{{usuarioId}}/tipos-usuario/{{clienteTipoId}}
+  body: json
+  auth: inherit
+}
+
+headers {
+  Content-Type: application/json
+}
+
+body:json {
+  {}
+}
+
+docs {
+  Vincula o usuário ao TipoUsuario "Cliente" (N:N).
+  Path: /usuarios/{usuarioId}/tipos-usuario/{tipoId}
+  Body vazio — o vínculo é só pelos IDs na URL.
+  Status esperado: 204
+}
+
+tests {
+  test("Status 204", function() {
+    expect(res.getStatus()).to.equal(204);
+  });
+}

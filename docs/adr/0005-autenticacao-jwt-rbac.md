@@ -1,53 +1,32 @@
 # ADR 0005 — Autenticação JWT stateless com autorização por papel (RBAC via TipoUsuario)
 
 ## Status
+
 Aceita
 
 ## Contexto
-A API precisa proteger seus endpoints: até então toda a superfície respondia sem
-autenticação. O sistema já modela `TipoUsuario` (ex.: `Cliente`, `Dono de
-Restaurante`), que representa naturalmente papéis de negócio. Era preciso escolher
-um mecanismo de autenticação e um modelo de autorização **sem violar a Clean
-Architecture** — o domínio e os casos de uso não podem depender de framework de
-segurança.
+
+Até esta fase a API respondia tudo sem autenticação, e eu precisava fechar isso. Um detalhe facilitou: o sistema já modelava `TipoUsuario` (`Cliente`, `Dono de Restaurante`), que é basicamente um papel de negócio esperando para ser usado. Então a decisão foi menos "como inventar papéis" e mais "que mecanismo de autenticação usar sem violar a Clean Architecture" — porque domínio e casos de uso não podem depender de framework de segurança.
 
 ## Decisão
-- **Autenticação por JWT stateless (HS256).** `POST /auth/login` valida e-mail/senha
-  e devolve um token assinado; o cliente o envia em `Authorization: Bearer <token>`.
-  Não há sessão no servidor.
-- **Senhas com BCrypt.** O hash é gerado na infraestrutura e apenas **armazenado**
-  pelo domínio (`Usuario.senhaHash`); o domínio nunca cifra nada.
-- **Autorização por papel (RBAC) reaproveitando `TipoUsuario`.** Os nomes dos tipos
-  do usuário entram como *authorities* no token. Escritas de restaurante e de itens
-  de cardápio exigem a autoridade `Dono de Restaurante`; as leituras exigem apenas
-  autenticação; `POST /auth/login` e o cadastro (`POST /usuarios`) são públicos.
 
-### Aderência à Clean Architecture
-- Spring Security e a biblioteca JWT (`io.jsonwebtoken`) vivem **somente na
-  `infrastructure`**. A regra ArchUnit que proíbe `org.springframework..` e
-  `io.jsonwebtoken..` em `domain` e `application` garante isso automaticamente.
-- A aplicação define as portas de saída `PasswordEncoderPort` e `TokenServicePort`;
-  os adapters (`BCryptPasswordEncoderAdapter`, `JwtTokenServiceAdapter`) ficam na
-  infraestrutura. O caso de uso `AutenticacaoService` orquestra sem conhecer BCrypt
-  nem JWT.
+- **JWT stateless (HS256).** `POST /auth/login` valida e-mail e senha e devolve um token assinado; daí em diante o cliente manda `Authorization: Bearer <token>`. Sem sessão no servidor.
+- **Senha com BCrypt.** O hash é gerado na infraestrutura; o domínio só armazena (`Usuario.senhaHash`), nunca cifra nada.
+- **RBAC reaproveitando `TipoUsuario`.** Os nomes dos tipos do usuário viram as *authorities* do token. Escrever restaurante e itens de cardápio exige a autoridade `Dono de Restaurante`; ler exige apenas estar autenticado; login e cadastro (`POST /usuarios`) são públicos.
+
+### Como isso respeita a Clean Architecture
+
+Spring Security e a biblioteca de JWT (`io.jsonwebtoken`) ficam presas na `infrastructure` — e não é promessa, é garantido pela regra ArchUnit que proíbe `org.springframework..` e `io.jsonwebtoken..` em `domain` e `application`. A aplicação só define as portas de saída `PasswordEncoderPort` e `TokenServicePort`; os adapters concretos (`BCryptPasswordEncoderAdapter`, `JwtTokenServiceAdapter`) moram na infra. O `AutenticacaoService` orquestra o login sem nunca saber que por baixo tem BCrypt e JWT.
 
 ## Consequências
-- **Token reflete os papéis do momento do login.** Ao ganhar um novo tipo, o
-  usuário precisa autenticar novamente para o token trazer a nova autoridade
-  (trade-off natural do JWT stateless; evita estado de sessão no servidor).
-- **Bootstrap sem deadlock.** Associar tipos a um usuário exige apenas autenticação
-  (não a autoridade `Dono de Restaurante`), então um usuário recém-cadastrado
-  consegue se tornar `Dono de Restaurante` e, após novo login, gerenciar
-  restaurantes. Em um sistema real, conceder papéis seria uma ação administrativa —
-  aqui é simplificado para a demonstração da fase.
-- **Segredo e expiração externalizados** (`JWT_SECRET`, `JWT_EXPIRATION_MS`), com
-  default apenas para desenvolvimento — em produção o segredo deve ser sobrescrito.
-- Erros de segurança respondem no mesmo formato JSON do restante da API
-  (`401` não autenticado, `403` sem permissão).
 
-## Alternativas consideradas
-- **HTTP Basic:** mais simples, mas menos realista para uma API REST e sem token
-  para narrar na defesa.
-- **Autorização só por autenticação (sem papéis):** descartada por desperdiçar o
-  `TipoUsuario` já modelado, que mapeia diretamente para papéis.
-- **OAuth2 Resource Server / provedor externo:** exagero para o escopo da fase.
+- **O token reflete os papéis do momento do login.** Quem ganha um tipo novo precisa logar de novo para o token trazer a autoridade. É o preço do JWT stateless, e preferi pagá-lo a manter estado de sessão no servidor.
+- **Bootstrap sem deadlock.** Associar tipos a um usuário exige só autenticação, não a autoridade de dono. Assim um usuário recém-criado consegue virar `Dono de Restaurante` e, depois de relogar, gerenciar restaurantes. Num sistema real conceder papel seria ação administrativa; aqui simplifiquei para a demonstração da fase.
+- **Segredo e expiração ficam fora do código** (`JWT_SECRET`, `JWT_EXPIRATION_MS`), com default só de desenvolvimento — em produção o segredo tem de ser sobrescrito.
+- Erro de segurança responde no mesmo formato JSON do resto da API (`401` sem autenticação, `403` sem permissão).
+
+## Alternativas que considerei
+
+- **HTTP Basic:** mais simples, mas pouco realista para uma API REST e sem token para eu mostrar na defesa.
+- **Só autenticação, sem papéis:** descartei porque jogaria fora o `TipoUsuario` que já existia e mapeia direto para papel.
+- **OAuth2 Resource Server / provedor externo:** exagero para o tamanho da fase.

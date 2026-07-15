@@ -1,0 +1,17 @@
+meta {
+  name: Id com formato invalido (400)
+  type: http
+  seq: 6
+}
+
+get {
+  url: {{baseUrl}}/usuarios/abc
+  body: none
+  auth: inherit
+}
+
+tests {
+  test("Status 400", function() {
+    expect(res.getStatus()).to.equal(400);
+  });
+}

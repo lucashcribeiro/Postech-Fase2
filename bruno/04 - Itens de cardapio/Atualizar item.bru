@@ -1,0 +1,34 @@
+meta {
+  name: Atualizar item
+  type: http
+  seq: 4
+}
+
+put {
+  url: {{baseUrl}}/itens-cardapio/{{itemId}}
+  body: json
+  auth: inherit
+}
+
+headers {
+  Content-Type: application/json
+}
+
+body:json {
+  {
+    "nome": "Lasanha à Bolonhesa",
+    "descricao": "Lasanha artesanal atualizada",
+    "preco": 54.90,
+    "apenasConsumoLocal": false,
+    "caminhoFoto": "/imagens/lasanha-bolonhesa.jpg"
+  }
+}
+
+tests {
+  test("Status 200", function() {
+    expect(res.getStatus()).to.equal(200);
+  });
+  test("Preço atualizado", function() {
+    expect(res.getBody().preco).to.eql(54.9);
+  });
+}

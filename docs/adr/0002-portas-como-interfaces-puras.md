@@ -4,14 +4,12 @@
 
 ## Contexto
 
-O atalho comum em projetos Spring é a "porta" de saída estender `JpaRepository`, o que vaza Spring Data para a camada de aplicação e inverte a direção de dependência só no papel.
+Em projeto Spring é tentador fazer a "porta" de saída estender `JpaRepository`. Funciona, mas é uma armadilha: o Spring Data vaza para dentro da aplicação e a inversão de dependência passa a existir só no papel — na prática a aplicação fica casada com o framework de persistência.
 
 ## Decisão
 
-As portas (`application.port.in` e `application.port.out`) são interfaces Java puras, definidas pela aplicação e expressas em termos do domínio. A infraestrutura as implementa: adapters traduzem domínio ↔ entidade JPA via mappers dedicados, e o `JpaRepository` fica escondido atrás do adapter.
+As portas (`application.port.in` e `application.port.out`) são interfaces Java puras, escritas nos termos do domínio e definidas por quem as consome, não por quem as implementa. Quem se vira para atendê-las é a infraestrutura: os adapters traduzem domínio ↔ entidade JPA com mappers dedicados, e o `JpaRepository` fica escondido atrás do adapter, longe dos olhos das camadas internas.
 
 ## Consequências
 
-- `domain` e `application` compilam sem Spring/JPA — testáveis com construtor + Mockito, sem contexto Spring.
-- A regra é travada por teste de arquitetura (`ArchitectureTest`, ArchUnit), não só por disciplina.
-- Custo: mais classes (porta + adapter + mapper + entidade JPA por agregado).
+`domain` e `application` compilam sem Spring nem JPA, o que me deixa testá-los com construtor e Mockito, sem subir contexto. E não confio só na disciplina para isso continuar verdade: um teste de arquitetura (`ArchitectureTest`, ArchUnit) quebra o build se alguém encostar framework nas camadas internas. O preço é mais classes por agregado — porta, adapter, mapper e entidade JPA —, que aceito como o custo natural de manter as fronteiras limpas.

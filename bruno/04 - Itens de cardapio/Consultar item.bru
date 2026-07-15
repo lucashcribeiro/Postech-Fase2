@@ -1,0 +1,17 @@
+meta {
+  name: Consultar item
+  type: http
+  seq: 3
+}
+
+get {
+  url: {{baseUrl}}/itens-cardapio/{{itemId}}
+  body: none
+  auth: inherit
+}
+
+tests {
+  test("Status 200", function() {
+    expect(res.getStatus()).to.equal(200);
+  });
+}

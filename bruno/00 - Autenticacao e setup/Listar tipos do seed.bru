@@ -1,0 +1,22 @@
+meta {
+  name: Listar tipos do seed
+  type: http
+  seq: 3
+}
+
+get {
+  url: {{baseUrl}}/tipos-usuario
+  body: none
+  auth: inherit
+}
+
+tests {
+  test("Status 200", function() {
+    expect(res.getStatus()).to.equal(200);
+  });
+  const tipos = res.getBody();
+  tipos.forEach(t => {
+    if (t.nome === "Cliente") bru.setVar("clienteTipoId", t.id);
+    if (t.nome === "Dono de Restaurante") bru.setVar("donoTipoId", t.id);
+  });
+}

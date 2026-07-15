@@ -47,6 +47,14 @@ class ArchitectureTest {
 			.because("a camada web fala com as portas de entrada, nunca com a persistência");
 
 	@ArchTest
+	static final ArchRule casosDeUsoSoAcessadosViaPortaDeEntrada = noClasses()
+			.that().resideOutsideOfPackages("..application.service..", "..infrastructure.config..")
+			.should().dependOnClassesThat()
+			.resideInAPackage("..application.service..")
+			.because("fora da configuração (que faz o wiring), todos dependem das portas de entrada, "
+					+ "nunca das implementações de caso de uso");
+
+	@ArchTest
 	static final ArchRule adaptersDePersistenciaNaoDemarcamTransacao = noClasses()
 			.that().resideInAPackage("..infrastructure.persistence..")
 			.should().beAnnotatedWith(Transactional.class)
